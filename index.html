@@ -34,6 +34,14 @@ button.secondary{background:#62746a}button.danger{background:#a83232}button.ligh
 .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .menu-item{background:#f5faf6;border:1px solid #e2eee5;border-radius:14px;padding:14px 7px;text-align:center;cursor:pointer;color:var(--green);font-weight:650;font-size:13px}
 .menu-item .ico{font-size:25px;display:block;margin-bottom:5px}
+.admin-service-group{grid-column:1/-1;width:100%}
+.admin-group-toggle{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;font:inherit}
+.admin-group-toggle .digital-icon{width:22px;height:22px}
+.admin-submenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;padding:10px;background:#f7fbf8;border:1px solid #dcebe0;border-radius:14px}
+.admin-submenu-item{display:flex;align-items:center;gap:8px;text-align:left;padding:12px 10px;border:1px solid #dcebe0;border-radius:10px;background:#fff;color:var(--green);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.admin-submenu-item svg{width:18px;height:18px;flex:0 0 auto}
+@media(max-width:560px){.admin-submenu{grid-template-columns:1fr}}
+
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:#edf6ef;padding:14px;border-radius:13px;min-width:0}
 .stat span{display:block;font-size:12px;color:#61776a}.stat strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
@@ -380,6 +388,13 @@ header p{
   body.printing th, body.printing td { padding:6px !important; }
 }
 
+
+.service-menu-toggle{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;padding:15px 17px;margin:0;border-radius:13px}
+#serviceMenuPanel{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#serviceMenuPanel .menu-item{min-height:88px}
+.service-page-back{margin:0 0 14px!important;width:auto!important}
+@media(max-width:560px){#serviceMenuPanel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -570,9 +585,8 @@ header p{
 
 
 <section class="card" id="memberMenu">
-  <h3>সেবা মেনু</h3>
-
-  <div class="menu-grid">
+  <button type="button" class="service-menu-toggle" id="serviceMenuToggle" aria-expanded="false">☰ সেবা মেনু <span id="serviceMenuArrow">⌄</span></button>
+  <div class="menu-grid hidden" id="serviceMenuPanel">
     <div class="menu-item" data-target="accountCard">
       <i data-lucide="wallet" class="digital-icon"></i>
       <span>সঞ্চয়ের হিসাব</span>
@@ -600,9 +614,18 @@ header p{
       <i data-lucide="user-round" class="digital-icon"></i>
       <span>আমার প্রোফাইল</span>
     </div>
-    <div class="menu-item hidden" id="adminMenuItem" data-target="admin">
-  <i data-lucide="shield-check" class="digital-icon"></i>
-  <span>অ্যাডমিন প্যানেল</span>
+    <div class="admin-service-group hidden" id="adminServiceGroup">
+      <button type="button" class="menu-item admin-group-toggle" id="adminServiceToggle" aria-expanded="false">
+        <i data-lucide="shield-check" class="digital-icon"></i>
+        <span>অ্যাডমিন প্যানেল</span>
+        <span id="adminServiceArrow" aria-hidden="true">⌄</span>
+      </button>
+      <div class="admin-submenu hidden" id="adminServiceSubmenu">
+        <button type="button" class="admin-submenu-item" id="adminCreateMenuItem" data-target="adminCreateMemberPage"><i data-lucide="user-plus"></i> সদস্য অ্যাকাউন্ট তৈরি</button>
+        <button type="button" class="admin-submenu-item" id="adminResetMenuItem" data-target="adminResetPasswordPage"><i data-lucide="key-round"></i> সদস্যের পাসওয়ার্ড রিসেট</button>
+        <button type="button" class="admin-submenu-item" id="adminTransactionMenuItem" data-target="adminTransactionPage"><i data-lucide="wallet"></i> সদস্যের জমা/উত্তোলন যোগ</button>
+        <button type="button" class="admin-submenu-item" id="adminProfilesMenuItem" data-target="adminMemberProfilesPage"><i data-lucide="users"></i> সদস্যদের প্রোফাইল সম্পাদনা</button>
+      </div>
     </div>
   </div>
 </section>
@@ -726,7 +749,7 @@ header p{
   <div class="no-print"><button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
   </button></div>
-<div class="card"><h3>অ্যাডমিন: সদস্য অ্যাকাউন্ট তৈরি</h3>
+<div class="card admin-service-page" id="adminCreateMemberPage"><button type="button" class="secondary service-page-back no-print" onclick="showHomePage()">← হোমে ফিরুন</button><h3>অ্যাডমিন: সদস্য অ্যাকাউন্ট তৈরি</h3>
 <label>সদস্যের নাম</label><input id="newMemberName">
 <label>মোবাইল নম্বর</label><input id="newMemberPhone" type="tel">
 <label>ইমেইল ঠিকানা (ঐচ্ছিক)</label><input id="newMemberEmail" type="email">
@@ -734,9 +757,9 @@ header p{
 <label>পাসওয়ার্ড</label><input id="newMemberPassword" type="password">
 <button id="createAccountBtn">অ্যাকাউন্ট তৈরি করুন</button><p id="createMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
+<div class="card admin-service-page" id="adminResetPasswordPage"><button type="button" class="secondary service-page-back no-print" onclick="showHomePage()">← হোমে ফিরুন</button><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
+<div class="card admin-service-page" id="adminTransactionPage"><button type="button" class="secondary service-page-back no-print" onclick="showHomePage()">← হোমে ফিরুন</button><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
 <label>সদস্য নির্বাচন</label><select id="memberId"><option value="">সদস্য নির্বাচন করুন</option></select>
 <label>পরিমাণ (Amount) — ক্যাটাগরি A (৳৫০০) / B (৳৩০০) / C (৳২০০)</label><select id="amountCategory"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="A">ক্যাটাগরি A — ৳৫০০</option><option value="B">ক্যাটাগরি B — ৳৩০০</option><option value="C">ক্যাটাগরি C — ৳২০০</option></select>
 <label>নির্ধারিত পরিমাণ (টাকা)</label><input id="amount" type="number" min="1" readonly placeholder="ক্যাটাগরি নির্বাচন করলে পরিমাণ আসবে">
@@ -746,7 +769,7 @@ header p{
 <label>বিবরণ (Description)</label><textarea id="note" rows="2" placeholder="লেনদেনের বিবরণ লিখুন"></textarea>
 <button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
+<div class="card admin-service-page" id="adminMemberProfilesPage"><button type="button" class="secondary service-page-back no-print" onclick="showHomePage()">← হোমে ফিরুন</button><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
 <div class="card hidden" id="adminEditCard">
 <div class="section-title"><h3>সদস্যের প্রোফাইল সম্পাদনা</h3><button class="secondary" id="closeEditBtn">বন্ধ</button></div>
 <input id="editUserId" type="hidden">
@@ -994,7 +1017,10 @@ async function loadDashboard() {
 
     const isAdmin = currentRole === "admin";
 
-    $("adminMenuItem").classList.toggle("hidden", !isAdmin);
+    if ($("adminServiceGroup")) $("adminServiceGroup").classList.toggle("hidden", !isAdmin);
+    if ($("adminServiceSubmenu")) $("adminServiceSubmenu").classList.add("hidden");
+    if ($("adminServiceToggle")) $("adminServiceToggle").setAttribute("aria-expanded", "false");
+    if ($("adminServiceArrow")) $("adminServiceArrow").textContent = "⌄";
     $("admin").classList.add("hidden");
     $("memberMenu").classList.remove("hidden");
 
@@ -1028,47 +1054,71 @@ async function loadDashboard() {
 // হোম পেজ ও মেনু
 // ------------------------------
 
+function toggleAdminServiceMenu(forceOpen) {
+  if (currentRole !== "admin") return;
+  const submenu = $("adminServiceSubmenu");
+  const toggle = $("adminServiceToggle");
+  if (!submenu || !toggle) return;
+  const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : submenu.classList.contains("hidden");
+  submenu.classList.toggle("hidden", !shouldOpen);
+  toggle.setAttribute("aria-expanded", String(shouldOpen));
+  if ($("adminServiceArrow")) $("adminServiceArrow").textContent = shouldOpen ? "⌃" : "⌄";
+}
+
+function toggleServiceMenu(forceOpen) {
+  const panel = $("serviceMenuPanel");
+  const toggle = $("serviceMenuToggle");
+  if (!panel || !toggle) return;
+  const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
+  panel.classList.toggle("hidden", !shouldOpen);
+  toggle.setAttribute("aria-expanded", String(shouldOpen));
+  if ($("serviceMenuArrow")) $("serviceMenuArrow").textContent = shouldOpen ? "⌃" : "⌄";
+}
+
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
-  dashboard.querySelectorAll(":scope > section").forEach(section => {
-    section.classList.add("hidden");
-  });
-  // ড্যাশবোর্ডের প্রথম স্বাগত কার্ড, ঘড়ি/ক্যালেন্ডার ও সেবা মেনু দেখাবে
+  dashboard.querySelectorAll(":scope > section").forEach(section => section.classList.add("hidden"));
   const firstCard = dashboard.querySelector(":scope > section");
   if (firstCard) firstCard.classList.remove("hidden");
   ["timeCalendarPrayerCard", "memberMenu"].forEach(id => {
     if ($(id)) $(id).classList.remove("hidden");
   });
+  document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
+  if ($("admin")) $("admin").classList.add("hidden");
   if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
-  document.querySelectorAll("[data-nav]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.nav === "home");
-  });
+  toggleServiceMenu(false);
+  toggleAdminServiceMenu(false);
+  document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "home"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openServicePage(id) {
-  if (id === "admin" && currentRole !== "admin") {
-    alert("এই প্যানেল ব্যবহারের অনুমতি নেই।");
-    return;
-  }
   const target = $(id);
   if (!target) {
     console.error("Service page not found:", id);
     alert("এই সেবার পেজ পাওয়া যায়নি: " + id);
     return;
   }
+  if ((target.closest("#admin") || target.classList.contains("admin-service-page")) && currentRole !== "admin") {
+    alert("এই সেবা শুধু অ্যাডমিন ব্যবহার করতে পারবেন।");
+    return;
+  }
   const dashboard = $("dashboard");
   if (dashboard) {
     dashboard.classList.remove("hidden");
-    dashboard.querySelectorAll(":scope > section").forEach(section => {
-      section.classList.add("hidden");
-    });
+    dashboard.querySelectorAll(":scope > section").forEach(section => section.classList.add("hidden"));
+  }
+  if (target.closest("#admin")) {
+    $("admin").classList.remove("hidden");
+    document.querySelectorAll(".admin-service-page").forEach(page => page.classList.add("hidden"));
   }
   target.classList.remove("hidden");
-  document.querySelectorAll("[data-nav]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.nav === "menu");
-  });
+  if (target.id === "admin") {
+    document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
+  }
+  toggleServiceMenu(false);
+  document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "menu"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -2441,10 +2491,11 @@ function setupEventListeners() {
     }
   );
 
+  $("serviceMenuToggle")?.addEventListener("click", () => toggleServiceMenu());
+  $("adminServiceToggle")?.addEventListener("click", () => toggleAdminServiceMenu());
+
   document.querySelectorAll("[data-target]").forEach(item => {
-    item.addEventListener("click", () => {
-      openServicePage(item.dataset.target);
-    });
+    item.addEventListener("click", () => openServicePage(item.dataset.target));
   });
 
   document.querySelectorAll("[data-nav]").forEach(btn => {
@@ -2456,7 +2507,8 @@ function setupEventListeners() {
       }
 
       if (nav === "menu") {
-        openServicePage("memberMenu");
+        showHomePage();
+        toggleServiceMenu(true);
       }
 
       if (nav === "notice") {
@@ -2514,7 +2566,8 @@ initialize();
 
 // সেবা মেনুর নির্ভরযোগ্য ক্লিক হ্যান্ডলার
 document.addEventListener("click", function(event) {
-  const item = event.target.closest(".menu-item[data-target]");
+  const clicked = event.target instanceof Element ? event.target : event.target.parentElement;
+  const item = clicked && clicked.closest("[data-target]");
   if (!item) return;
   event.preventDefault();
   event.stopPropagation();
