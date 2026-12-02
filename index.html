@@ -282,7 +282,176 @@ header p{
   
 
 
+/* MSUA clock, calendar and prayer-time components */
+/* Clock and Calendar */
+.time-display{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  text-align:center;
+  background:linear-gradient(135deg,#123b67 0%,#176b79 52%,#25a078 100%);
+  color:#fff;
+  padding:27px 14px 23px;
+  border-radius:18px;
+  margin:15px 0;
+  min-height:112px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 12px 28px rgba(18,75,91,.20);
+  transition:background .8s ease, box-shadow .8s ease;
+}
 
+.time-display::before,
+.time-display::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.time-display::before{
+  width:180px;
+  height:180px;
+  right:-48px;
+  top:-105px;
+  background:rgba(255,255,255,.13);
+}
+
+.time-display::after{
+  width:125px;
+  height:125px;
+  left:-38px;
+  bottom:-82px;
+  background:rgba(255,255,255,.10);
+}
+
+.time-display.time-dawn{
+  background:linear-gradient(135deg,#583f75 0%,#bd6b72 55%,#f0a66a 100%);
+  box-shadow:0 12px 28px rgba(160,91,103,.22);
+}
+
+.time-display.time-day{
+  background:linear-gradient(135deg,#087b83 0%,#159b78 55%,#80b85b 100%);
+  box-shadow:0 12px 28px rgba(21,145,119,.20);
+}
+
+.time-display.time-evening{
+  background:linear-gradient(135deg,#493b78 0%,#9a547e 55%,#e18b62 100%);
+  box-shadow:0 12px 28px rgba(117,73,121,.22);
+}
+
+.time-display.time-night{
+  background:linear-gradient(135deg,#101d43 0%,#183e69 58%,#235d70 100%);
+  box-shadow:0 12px 28px rgba(16,29,67,.28);
+}
+
+#liveClock{
+  font-size:clamp(34px,8vw,46px);
+  font-weight:800;
+  letter-spacing:2px;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 12px rgba(0,0,0,.18);
+}
+
+.time-display p{
+  margin:9px 0 0;
+  font-size:13px;
+  color:rgba(255,255,255,.94);
+  letter-spacing:.3px;
+}
+
+.calendar-display{
+  background:linear-gradient(145deg,#ffffff,#f0f8f3);
+  padding:16px 14px;
+  border-radius:16px;
+  text-align:center;
+  margin:12px 0;
+  border:1px solid #dcece2;
+  box-shadow:0 7px 20px rgba(20,92,66,.07);
+}
+
+.calendar-display p{
+  margin:9px 0;
+  color:#145c42;
+  font-weight:600;
+  line-height:1.55;
+}
+
+#weekdayDate{
+  color:#16734f;
+  font-size:17px;
+  font-weight:800;
+  padding-bottom:8px;
+  border-bottom:1px solid #dcece2;
+  margin-bottom:10px;
+}
+
+.prayer-section{
+  margin-top:20px;
+}
+
+.prayer-section h3{
+  color:#145c42;
+  margin-bottom:12px;
+}
+
+#prayerLocationStatus{
+  font-size:13px;
+  color:#666;
+}
+
+#getPrayerLocationBtn{
+  width:100%;
+  margin:10px 0;
+}
+
+#prayerCitySelect{
+  width:100%;
+  padding:12px;
+  border:1px solid #dce9e1;
+  border-radius:9px;
+  margin:8px 0;
+  background:white;
+}
+
+#prayerTimes{
+  margin-top:14px;
+}
+  .prayer-time-row{
+  display:inline-flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  width:calc(50% - 12px);
+  background:#f1f8f4;
+  padding:12px 9px;
+  margin:4px;
+  border-radius:10px;
+  border:1px solid #dce9e1;
+  box-sizing:border-box;
+}
+
+.prayer-time-row strong{
+  color:#145c42;
+  font-size:14px;
+}
+
+.prayer-time-row span{
+  color:#222;
+  font-size:13px;
+  font-weight:bold;
+  direction:ltr;
+}
+  
+
+/* প্রিন্ট: শুধু নির্বাচিত হিসাব/তথ্য প্রিন্ট হবে */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background:#fff !important; padding:0 !important; }
   body.printing * { visibility:hidden !important; }
   body.printing .print-area, body.printing .print-area * { visibility:visible !important; }
   body.printing .print-area { position:absolute !important; left:0 !important; top:0 !important; width:100% !important; margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
@@ -302,11 +471,6 @@ header p{
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
-<style>
-#photoCropModal{position:fixed;inset:0;background:#10291fcc;z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
-#photoCropModal.hidden{display:none!important}.crop-dialog{background:#fff;border-radius:16px;padding:16px;width:min(100%,520px);max-height:92vh;overflow:auto}.crop-image-wrap{height:min(58vh,420px);background:#edf2ee;overflow:hidden}.crop-image-wrap img{display:block;max-width:100%}.crop-actions{display:flex;gap:8px}.crop-actions button{flex:1}
-</style>
 </head>
 <body>
 <header>
@@ -370,12 +534,41 @@ header p{
   </div>
 
   <div class="calendar-display">
+    <p id="weekdayDate">আজকের দিন লোড হচ্ছে...</p>
     <p id="englishDate">ইংরেজি তারিখ লোড হচ্ছে...</p>
     <p id="banglaDate">বাংলা তারিখ লোড হচ্ছে...</p>
     <p id="hijriDate">হিজরি তারিখ লোড হচ্ছে...</p>
   </div>
 
+  <div class="prayer-section">
+    <h3>🕌 আজকের নামাজের সময়সূচী</h3>
 
+    <p id="prayerLocationStatus">
+      আপনার অবস্থান নির্বাচন করুন
+    </p>
+
+    <button type="button" id="getPrayerLocationBtn">
+      <i data-lucide="map-pin"></i>
+      আমার অবস্থান শনাক্ত করুন
+    </button>
+
+    <select id="prayerCitySelect">
+      <option value="">এলাকা নির্বাচন করুন</option>
+      <option value="dhaka">ঢাকা</option>
+      <option value="chittagong">চট্টগ্রাম</option>
+      <option value="coxsbazar">কক্সবাজার</option>
+      <option value="sylhet">সিলেট</option>
+      <option value="rajshahi">রাজশাহী</option>
+      <option value="khulna">খুলনা</option>
+      <option value="barishal">বরিশাল</option>
+      <option value="rangpur">রংপুর</option>
+      <option value="mymensingh">ময়মনসিংহ</option>
+    </select>
+
+    <div id="prayerTimes">
+      <p>নামাজের সময়সূচী লোড হওয়ার অপেক্ষায়...</p>
+    </div>
+  </div>
 
 </section>
   
@@ -431,7 +624,6 @@ header p{
 
     <label>প্রোফাইল ছবি</label>
     <input type="file" id="profilePhoto" accept="image/jpeg,image/png,image/webp">
-    <div id="profilePhotoPreview" class="photo-preview"></div>
 
     <label>সম্পূর্ণ নাম</label>
     <input id="profileFullName">
@@ -467,7 +659,8 @@ header p{
 
 
 <section class="card" id="memberMenu">
-  <div class="menu-grid" id="serviceMenuPanel">
+  <button type="button" class="service-menu-toggle" id="serviceMenuToggle" aria-expanded="false">☰ সেবা মেনু <span id="serviceMenuArrow">⌄</span></button>
+  <div class="menu-grid hidden" id="serviceMenuPanel">
     <div class="menu-item" data-target="accountCard">
       <i data-lucide="wallet" class="digital-icon"></i>
       <span>সঞ্চয়ের হিসাব</span>
@@ -685,24 +878,11 @@ header p{
   <p id="resetPasswordMsg" class="message"></p>
   </section>
 </main>
-<div id="photoCropModal" class="hidden" role="dialog" aria-modal="true" aria-label="ছবি ক্রপ করুন">
-  <div class="crop-dialog">
-    <h3>ছবি ঠিকমতো বসান</h3>
-    <p>ছবিটি টেনে অবস্থান ঠিক করুন, তারপর ক্রপ নিশ্চিত করুন।</p>
-    <div class="crop-image-wrap"><img id="photoCropImage" alt="ক্রপ করার ছবি"></div>
-    <div class="crop-actions">
-      <button type="button" id="cropCancelBtn" class="secondary">বাতিল</button>
-      <button type="button" id="cropConfirmBtn">ক্রপ নিশ্চিত করুন</button>
-    </div>
-    <p id="cropMessage" class="message"></p>
-  </div>
-</div>
 <footer>মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ</footer>
 <nav id="bottomNav" class="bottom-nav hidden">
-<button class="active" data-nav="home"><span>⌂</span>হোম</button><button data-nav="notice"><span>♧</span>নোটিশ</button>
+<button class="active" data-nav="home"><span>⌂</span>হোম</button><button data-nav="notice"><span>♧</span>নোটিশ</button><button data-nav="menu"><span>☰</span>মেনু</button>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
 const SUPABASE_URL="https://bepgazqwgnulfwiljwsq.supabase.co";
 const SUPABASE_KEY="sb_publishable_SPWLNOpT0VuH6ktRumSuZg_ZJnlYn10";
@@ -913,7 +1093,7 @@ async function loadDashboard() {
 
     // লগইনের পর সাধারণ সেবাগুলো সরাসরি ড্যাশবোর্ডে দেখাবে।
     // সেবা মেনুর আলাদা টগল বাটন থাকবে না।
-    
+    if ($("serviceMenuToggle")) $("serviceMenuToggle").classList.add("hidden");
     if ($("serviceMenuPanel")) $("serviceMenuPanel").classList.remove("hidden");
     if ($("adminServiceGroup")) $("adminServiceGroup").classList.toggle("hidden", !isAdmin);
     if ($("adminServiceSubmenu")) $("adminServiceSubmenu").classList.add("hidden");
@@ -982,10 +1162,11 @@ function showHomePage() {
   ["timeCalendarPrayerCard", "memberMenu", "serviceMenuPanel"].forEach(id => {
     if ($(id)) $(id).classList.remove("hidden");
   });
-  
+  if ($("serviceMenuToggle")) $("serviceMenuToggle").classList.add("hidden");
   document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
   if ($("admin")) $("admin").classList.add("hidden");
   if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
+  toggleServiceMenu(false);
   toggleAdminServiceMenu(false);
   document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "home"));
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1015,6 +1196,7 @@ function openServicePage(id) {
   if (target.id === "admin") {
     document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
   }
+  toggleServiceMenu(false);
   document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "menu"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1068,6 +1250,18 @@ function printTransactionReceipt(item, memberName = "") {
 
 function updateHomepageClock() {
   const now = new Date();
+  const timeBox = document.querySelector(".time-display");
+
+  // বাংলাদেশ সময় অনুযায়ী ঘড়ি
+  const timeParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(now);
+
+  const hour = Number(timeParts.find(part => part.type === "hour")?.value || 0);
 
   $("liveClock").textContent =
     new Intl.DateTimeFormat("en-US", {
@@ -1078,6 +1272,38 @@ function updateHomepageClock() {
       hour12: true
     }).format(now);
 
+  // সময় অনুযায়ী ঘড়ির ব্যাকগ্রাউন্ড স্বয়ংক্রিয়ভাবে বদলাবে
+  if (timeBox) {
+    timeBox.classList.remove(
+      "time-dawn",
+      "time-day",
+      "time-evening",
+      "time-night"
+    );
+
+    let periodClass = "time-night";
+    if (hour >= 5 && hour < 8) {
+      periodClass = "time-dawn";
+    } else if (hour >= 8 && hour < 16) {
+      periodClass = "time-day";
+    } else if (hour >= 16 && hour < 19) {
+      periodClass = "time-evening";
+    }
+
+    timeBox.classList.add(periodClass);
+  }
+
+  // সপ্তাহের দিন
+  const weekday = new Intl.DateTimeFormat("bn-BD", {
+    timeZone: "Asia/Dhaka",
+    weekday: "long"
+  }).format(now);
+
+  if ($("weekdayDate")) {
+    $("weekdayDate").textContent = "আজ " + weekday;
+  }
+
+  // ইংরেজি তারিখ
   $("englishDate").textContent =
     "ইংরেজি: " +
     new Intl.DateTimeFormat("en-GB", {
@@ -1087,6 +1313,7 @@ function updateHomepageClock() {
       year: "numeric"
     }).format(now);
 
+  // বাংলা তারিখ
   try {
     $("banglaDate").textContent =
       "বাংলা: " +
@@ -1097,10 +1324,10 @@ function updateHomepageClock() {
         year: "numeric"
       }).format(now);
   } catch (error) {
-    $("banglaDate").textContent =
-      "বাংলা তারিখ পাওয়া যায়নি";
+    $("banglaDate").textContent = "বাংলা তারিখ পাওয়া যায়নি";
   }
 
+  // হিজরি তারিখ
   try {
     $("hijriDate").textContent =
       "হিজরি: " +
@@ -1111,8 +1338,7 @@ function updateHomepageClock() {
         year: "numeric"
       }).format(now);
   } catch (error) {
-    $("hijriDate").textContent =
-      "হিজরি তারিখ পাওয়া যায়নি";
+    $("hijriDate").textContent = "হিজরি তারিখ পাওয়া যায়নি";
   }
 }
 
@@ -2163,7 +2389,157 @@ try {
     );
   }
   }
+// ------------------------------
+// নামাজের সময়
+// ------------------------------
 
+const prayerCities = {
+  dhaka: {
+    name: "ঢাকা",
+    lat: 23.8103,
+    lon: 90.4125
+  },
+  chittagong: {
+    name: "চট্টগ্রাম",
+    lat: 22.3569,
+    lon: 91.7832
+  },
+  coxsbazar: {
+    name: "কক্সবাজার",
+    lat: 21.4272,
+    lon: 92.0058
+  },
+  sylhet: {
+    name: "সিলেট",
+    lat: 24.8949,
+    lon: 91.8687
+  },
+  rajshahi: {
+    name: "রাজশাহী",
+    lat: 24.3745,
+    lon: 88.6042
+  },
+  khulna: {
+    name: "খুলনা",
+    lat: 22.8456,
+    lon: 89.5403
+  },
+  barishal: {
+    name: "বরিশাল",
+    lat: 22.7010,
+    lon: 90.3535
+  },
+  rangpur: {
+    name: "রংপুর",
+    lat: 25.7439,
+    lon: 89.2752
+  },
+  mymensingh: {
+    name: "ময়মনসিংহ",
+    lat: 24.7471,
+    lon: 90.4203
+  }
+};
+async function loadPrayerTimes(lat, lon, locationName) {
+  const box = $("prayerTimes");
+
+  box.textContent = "নামাজের সময় লোড হচ্ছে...";
+
+  try {
+    const date = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }).format(new Date());
+
+    const [day, month, year] = date.split("/");
+
+    const response = await fetch(
+      `https://api.aladhan.com/v1/timings/${day}-${month}-${year}?latitude=${lat}&longitude=${lon}&method=1`
+    );
+
+    if (!response.ok) {
+      throw new Error("Prayer API error");
+    }
+
+    const result = await response.json();
+
+    if (result.code !== 200) {
+      throw new Error("Prayer time unavailable");
+    }
+
+    const times = result.data.timings;
+
+    $("prayerLocationStatus").textContent =
+      "নির্বাচিত এলাকা: " + locationName;
+
+    const prayers = [
+      ["ফজর", times.Fajr],
+      ["সূর্যোদয়", times.Sunrise],
+      ["যোহর", times.Dhuhr],
+      ["আসর", times.Asr],
+      ["মাগরিব", times.Maghrib],
+      ["ইশা", times.Isha]
+    ];
+
+    box.innerHTML = prayers.map(([name, time]) => {
+      const cleanTime = time.split(" ")[0];
+      const [hour, minute] = cleanTime.split(":").map(Number);
+const date = new Date();
+      date.setHours(hour, minute, 0, 0);
+
+      const formattedTime =
+        new Intl.DateTimeFormat("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true
+        }).format(date);
+
+      return `
+        <div class="prayer-time-row">
+          <strong>${name}</strong>
+          <span>${formattedTime}</span>
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Prayer time error:", error);
+
+    box.textContent =
+      "নামাজের সময় লোড করা যায়নি। আবার চেষ্টা করুন।";
+  }
+}
+
+function detectPrayerLocation() {
+  if (!navigator.geolocation) {
+    $("prayerLocationStatus").textContent =
+      "অবস্থান শনাক্ত করা যাচ্ছে না। এলাকা নির্বাচন করুন।";
+    return;
+  }
+
+  $("prayerLocationStatus").textContent =
+    "আপনার অবস্থান শনাক্ত করা হচ্ছে...";
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      loadPrayerTimes(
+        position.coords.latitude,
+        position.coords.longitude,
+        "আপনার বর্তমান অবস্থান"
+      );
+    },
+    () => {
+      $("prayerLocationStatus").textContent =
+        "অবস্থানের অনুমতি পাওয়া যায়নি। নিচে এলাকা নির্বাচন করুন।";
+},
+    {
+      enableHighAccuracy: true,
+      timeout: 10000
+    }
+  );
+  }
 
   
 // সদস্য অ্যাকাউন্ট তৈরি: MSUA-র নির্দিষ্ট Edge Function যাচাই না হওয়া পর্যন্ত
@@ -2173,180 +2549,92 @@ async function createMemberAccount() {
   showMessage("createMsg", "সদস্য অ্যাকাউন্ট তৈরির সার্ভার ফাংশন এখনো সংযুক্ত করা হয়নি।", "error");
 }
 
-
-// ছবি আপলোডের আগে ১:১ অনুপাতে ক্রপ
-let activeCropper = null;
-let cropTargetInput = null;
-let cropObjectUrl = null;
-function openPhotoCropper(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024) {
-    input.value = '';
-    alert('JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ৫ MB)।');
-    return;
-  }
-  if (typeof Cropper === 'undefined') {
-    alert('ছবি ক্রপ করার লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
-    input.value = '';
-    return;
-  }
-  cropTargetInput = input;
-  if (cropObjectUrl) URL.revokeObjectURL(cropObjectUrl);
-  cropObjectUrl = URL.createObjectURL(file);
-  const image = $('photoCropImage');
-  image.src = cropObjectUrl;
-  $('photoCropModal').classList.remove('hidden');
-  if (activeCropper) activeCropper.destroy();
-  image.onload = () => {
-    activeCropper = new Cropper(image, { aspectRatio: 1, viewMode: 1, dragMode: 'move', autoCropArea: .9, responsive: true, background: false });
-  };
-  $('cropMessage').textContent = '';
-}
-function closePhotoCropper(clearInput=false) {
-  if (activeCropper) { activeCropper.destroy(); activeCropper = null; }
-  $('photoCropModal').classList.add('hidden');
-  if (clearInput && cropTargetInput) cropTargetInput.value = '';
-  cropTargetInput = null;
-  if (cropObjectUrl) { URL.revokeObjectURL(cropObjectUrl); cropObjectUrl = null; }
-}
-async function confirmPhotoCrop() {
-  if (!activeCropper || !cropTargetInput) return;
-  const btn = $('cropConfirmBtn'); btn.disabled = true;
-  try {
-    const blob = await new Promise((resolve, reject) => activeCropper.getCroppedCanvas({width:800,height:800,imageSmoothingQuality:'high'}).toBlob(b => b ? resolve(b) : reject(new Error('ছবি ক্রপ করা যায়নি')), 'image/jpeg', .9));
-    const croppedFile = new File([blob], 'profile-cropped.jpg', {type:'image/jpeg'});
-    const transfer = new DataTransfer(); transfer.items.add(croppedFile); cropTargetInput.files = transfer.files;
-    const targetId = cropTargetInput.id;
-    if (targetId === 'profilePhoto') $('profilePhotoPreview').innerHTML = '<img class="profile-photo large" alt="ক্রপ করা ছবি" src="' + URL.createObjectURL(croppedFile) + '">';
-    if (targetId === 'editPhoto') $('editPhotoPreview').innerHTML = '<img class="profile-photo large" alt="ক্রপ করা ছবি" src="' + URL.createObjectURL(croppedFile) + '">';
-    closePhotoCropper(false);
-  } catch (error) {
-    $('cropMessage').textContent = error.message;
-  } finally { btn.disabled = false; }
-}
-
 // ------------------------------
 // সব বাটনের ইভেন্ট
 // ------------------------------
 
 function setupEventListeners() {
-
-  // Profile photo crop
-  $('profilePhoto')?.addEventListener('change', function () {
-    openPhotoCropper(this);
-  });
-
-  $('editPhoto')?.addEventListener('change', function () {
-    openPhotoCropper(this);
-  });
-
-  $('cropCancelBtn')?.addEventListener('click', () => {
-    closePhotoCropper(true);
-  });
-
-  $('cropConfirmBtn')?.addEventListener('click', confirmPhotoCrop);
-
-
-  // Category amount selection
   const categorySelect = $("amountCategory");
-
   if (categorySelect) {
     categorySelect.addEventListener("change", () => {
-      const amounts = {
-        A: 500,
-        B: 300,
-        C: 200
-      };
-
-      $("amount").value =
-        Object.prototype.hasOwnProperty.call(amounts, categorySelect.value)
-          ? amounts[categorySelect.value]
-          : "";
+      const amounts = { A: 500, B: 300, C: 200 };
+      $("amount").value = Object.prototype.hasOwnProperty.call(amounts, categorySelect.value) ? amounts[categorySelect.value] : "";
     });
   }
+  $("loginBtn").addEventListener("click", signIn);
 
-
-  // Login
-  $("loginBtn")?.addEventListener("click", signIn);
-
-  $("password")?.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      signIn();
-    }
+  $("password").addEventListener("keydown", event => {
+    if (event.key === "Enter") signIn();
   });
 
+  $("logoutBtn").addEventListener("click", logout);
 
-  // Logout
-  $("logoutBtn")?.addEventListener("click", logout);
-
-
-  // Save member profile
-  $("saveMemberProfile")?.addEventListener(
+  $("saveMemberProfile").addEventListener(
     "click",
     saveMemberProfile
   );
 
+  $("createAccountBtn")?.addEventListener("click", createMemberAccount);
 
-  // Create member account
-  $("createAccountBtn")?.addEventListener(
-    "click",
-    createMemberAccount
-  );
-
-
-  // Reset password
-  $("resetPasswordBtn")?.addEventListener(
+  $("resetPasswordBtn").addEventListener(
     "click",
     resetMemberPassword
   );
 
-
-  // Add transaction
-  $("transactionBtn")?.addEventListener(
+  $("transactionBtn").addEventListener(
     "click",
     addTransaction
   );
 
-
-  // Admin profile edit
-  $("saveAdminEditBtn")?.addEventListener(
+  $("saveAdminEditBtn").addEventListener(
     "click",
     saveAdminProfileEdit
   );
 
-
-  // Close admin edit
-  $("closeEditBtn")?.addEventListener("click", () => {
-    $("adminEditCard")?.classList.add("hidden");
+  $("closeEditBtn").addEventListener("click", () => {
+    $("adminEditCard").classList.add("hidden");
   });
 
+  $("getPrayerLocationBtn").addEventListener(
+    "click",
+    detectPrayerLocation
+  );
+ $("prayerCitySelect").addEventListener(
+    "change",
+    function () {
+      const city = prayerCities[this.value];
 
-  // Admin service menu
-  $("adminServiceToggle")?.addEventListener("click", () => {
-    toggleAdminServiceMenu();
-  });
+      if (city) {
+        loadPrayerTimes(
+          city.lat,
+          city.lon,
+          city.name
+        );
+      }
+    }
+  );
 
+  $("serviceMenuToggle")?.addEventListener("click", () => toggleServiceMenu());
+  $("adminServiceToggle")?.addEventListener("click", () => toggleAdminServiceMenu());
 
-  // Navigation
   document.querySelectorAll("[data-nav]").forEach(btn => {
-
     btn.addEventListener("click", () => {
-
       const nav = btn.dataset.nav;
 
       if (nav === "home") {
         showHomePage();
       }
 
+      if (nav === "menu") {
+        showHomePage();
+        toggleServiceMenu(true);
+      }
+
       if (nav === "notice") {
         openServicePage("noticeCard");
       }
-
     });
-
   });
-
 }
 // ------------------------------
 // Supabase Auth Recovery Listener
