@@ -366,6 +366,20 @@ header p{
   direction:ltr;
 }
   
+
+/* প্রিন্ট: শুধু নির্বাচিত হিসাব/তথ্য প্রিন্ট হবে */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background:#fff !important; padding:0 !important; }
+  body.printing * { visibility:hidden !important; }
+  body.printing .print-area, body.printing .print-area * { visibility:visible !important; }
+  body.printing .print-area { position:absolute !important; left:0 !important; top:0 !important; width:100% !important; margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important; }
+  body.printing .no-print { display:none !important; }
+  body.printing #transactionReceiptPrint { display:block !important; }
+  body.printing table { width:100% !important; min-width:0 !important; font-size:11px !important; }
+  body.printing th, body.printing td { padding:6px !important; }
+}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -596,9 +610,9 @@ header p{
 
 <section class="card" id="accountCard">
 <h3>আমার সঞ্চয়ের হিসাব</h3>
-  <button class="secondary" onclick="showHomePage()">
+  <div class="no-print"><button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
-  </button>
+  </button><button type="button" onclick="printSection('accountCard')">🖨️ হিসাব প্রিন্ট করুন</button></div>
 <div class="stats">
 <div class="stat"><span>মোট জমা</span><strong id="totalDeposit">৳ ০</strong></div>
 <div class="stat"><span>মোট উত্তোলন</span><strong id="totalWithdraw">৳ ০</strong></div>
@@ -608,18 +622,18 @@ header p{
 <!-- এখানে নতুন কোড বসাবে -->
 <section class="card" id="balanceCard">
   <h3>আমার বর্তমান ব্যালেন্স</h3>
-  <button class="secondary" onclick="showHomePage()">
+  <div class="no-print"><button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
-  </button>
+  </button><button type="button" onclick="printSection('balanceCard')">🖨️ ব্যালেন্স প্রিন্ট করুন</button></div>
   <div class="stat">
     <span>বর্তমান ব্যালেন্স</span>
     <strong id="balanceOnly">৳ ০</strong>
   </div>
 </section>
 <section class="card" id="recordsCard">
-  <button class="secondary" onclick="showHomePage()">
+  <div class="no-print"><button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
-  </button>
+  </button><button type="button" onclick="printSection('recordsCard')">🖨️ লেনদেনের তালিকা প্রিন্ট করুন</button></div>
   <h3>লেনদেনের বিবরণ</h3>
   <div class="table-wrap">
     <table>
@@ -628,9 +642,13 @@ header p{
     <th id="memberHead" class="hidden">সদস্য</th>
     <th>তারিখ</th>
     <th>ধরন</th>
+    <th>ক্যাটাগরি</th>
     <th>পরিমাণ</th>
+    <th>জরিমানা</th>
+    <th>মাধ্যম</th>
     <th>বিবরণ</th>
-    <th id="adminActionHead" class="hidden">অ্যাকশন</th>
+    <th id="adminActionHead" class="hidden no-print">অ্যাকশন</th>
+    <th class="no-print">রসিদ</th>
   </tr>
 </thead>
       <tbody id="records"></tbody>
@@ -705,9 +723,9 @@ header p{
 
 
 <section id="admin" class="hidden">
-  <button class="secondary" onclick="showHomePage()">
+  <div class="no-print"><button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
-  </button>
+  </button></div>
 <div class="card"><h3>অ্যাডমিন: সদস্য অ্যাকাউন্ট তৈরি</h3>
 <label>সদস্যের নাম</label><input id="newMemberName">
 <label>মোবাইল নম্বর</label><input id="newMemberPhone" type="tel">
@@ -718,7 +736,15 @@ header p{
 
 <div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3><label>সদস্য নির্বাচন</label><select id="memberId"></select><label>পরিমাণ</label><input id="amount" type="number" min="1"><label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select><label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয়"><button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
+<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
+<label>সদস্য নির্বাচন</label><select id="memberId"><option value="">সদস্য নির্বাচন করুন</option></select>
+<label>পরিমাণ (Amount) — ক্যাটাগরি A (৳৫০০) / B (৳৩০০) / C (৳২০০)</label><select id="amountCategory"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="A">ক্যাটাগরি A — ৳৫০০</option><option value="B">ক্যাটাগরি B — ৳৩০০</option><option value="C">ক্যাটাগরি C — ৳২০০</option></select>
+<label>নির্ধারিত পরিমাণ (টাকা)</label><input id="amount" type="number" min="1" readonly placeholder="ক্যাটাগরি নির্বাচন করলে পরিমাণ আসবে">
+<label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা (Deposit)</option><option value="উত্তোলন">উত্তোলন (Withdrawal)</option></select>
+<label>লেনদেনের মাধ্যম</label><select id="paymentMethod"><option value="">মাধ্যম নির্বাচন করুন</option><option value="Cash">Cash</option><option value="Nagad">Nagad</option><option value="bKash">bKash</option><option value="Bank">Bank</option></select>
+<label>জরিমানা (টাকা)</label><input id="fine" type="number" min="0" value="0" placeholder="জরিমানা না থাকলে ০ দিন">
+<label>বিবরণ (Description)</label><textarea id="note" rows="2" placeholder="লেনদেনের বিবরণ লিখুন"></textarea>
+<button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
 
 <div class="card"><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
 <div class="card hidden" id="adminEditCard">
@@ -1003,39 +1029,22 @@ async function loadDashboard() {
 // ------------------------------
 
 function showHomePage() {
-  const homeItems = [
-    "timeCalendarPrayerCard",
-    "memberMenu"
-  ];
-
-  const hiddenItems = [
-    "memberProfileArea",
-    "accountCard",
-    "balanceCard",
-    "recordsCard",
-    "noticeCard",
-    "helpCard",
-    "admin"
-  ];
-
-  homeItems.forEach(id => {
+  const dashboard = $("dashboard");
+  if (!dashboard) return;
+  dashboard.querySelectorAll(":scope > section").forEach(section => {
+    section.classList.add("hidden");
+  });
+  // ড্যাশবোর্ডের প্রথম স্বাগত কার্ড, ঘড়ি/ক্যালেন্ডার ও সেবা মেনু দেখাবে
+  const firstCard = dashboard.querySelector(":scope > section");
+  if (firstCard) firstCard.classList.remove("hidden");
+  ["timeCalendarPrayerCard", "memberMenu"].forEach(id => {
     if ($(id)) $(id).classList.remove("hidden");
   });
-
-  hiddenItems.forEach(id => {
-    if ($(id)) $(id).classList.add("hidden");
-  });
-
-  if ($("adminEditCard")) {
-    $("adminEditCard").classList.add("hidden");
-  }
-
+  if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
   document.querySelectorAll("[data-nav]").forEach(btn => {
-    btn.classList.toggle(
-      "active",
-      btn.dataset.nav === "home"
-    );
+    btn.classList.toggle("active", btn.dataset.nav === "home");
   });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function openServicePage(id) {
@@ -1043,36 +1052,67 @@ function openServicePage(id) {
     alert("এই প্যানেল ব্যবহারের অনুমতি নেই।");
     return;
   }
-
   const target = $(id);
   if (!target) {
     console.error("Service page not found:", id);
     alert("এই সেবার পেজ পাওয়া যায়নি: " + id);
     return;
   }
-
-  if ($("dashboard")) $("dashboard").classList.remove("hidden");
-
-  const pages = [
-    "timeCalendarPrayerCard", "memberMenu", "memberProfileArea",
-    "accountCard", "balanceCard", "recordsCard", "noticeCard",
-    "helpCard", "admin", "adminEditCard"
-  ];
-
-  pages.forEach(pageId => {
-    const page = $(pageId);
-    if (page) page.classList.add("hidden");
-  });
-
+  const dashboard = $("dashboard");
+  if (dashboard) {
+    dashboard.classList.remove("hidden");
+    dashboard.querySelectorAll(":scope > section").forEach(section => {
+      section.classList.add("hidden");
+    });
+  }
   target.classList.remove("hidden");
-
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.nav === "menu");
   });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-  setTimeout(() => {
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 50);
+function printSection(sectionId) {
+  const section = $(sectionId);
+  if (!section) {
+    alert("প্রিন্ট করার তথ্য পাওয়া যায়নি।");
+    return;
+  }
+  document.querySelectorAll(".print-area").forEach(el => el.classList.remove("print-area"));
+  section.classList.add("print-area");
+  document.body.classList.add("printing");
+  const cleanup = () => {
+    document.body.classList.remove("printing");
+    section.classList.remove("print-area");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+  setTimeout(cleanup, 1200);
+}
+
+function printTransactionReceipt(item, memberName = "") {
+  const receipt = document.createElement("section");
+  receipt.id = "transactionReceiptPrint";
+  receipt.className = "card";
+  const date = item.entry_date ? new Date(item.entry_date + "T00:00:00").toLocaleDateString("bn-BD") : "—";
+  const kind = item.kind === "deposit" ? "জমা" : item.kind === "withdrawal" ? "উত্তোলন" : (item.kind || "—");
+  const rows = [
+    ["সদস্য", memberName || (currentProfile?.full_name || "—")],
+    ["তারিখ", date],
+    ["লেনদেনের ধরন", kind],
+    ["ক্যাটাগরি", item.category ? "ক্যাটাগরি " + item.category : "—"],
+    ["পরিমাণ", taka(Number(item.amount || 0))],
+    ["জরিমানা", taka(Number(item.fine || 0))],
+    ["মাধ্যম", item.payment_method || "—"],
+    ["বিবরণ", item.description || "—"]
+  ];
+  receipt.innerHTML = '<h2 style="text-align:center">মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ</h2><h3 style="text-align:center">লেনদেনের রসিদ</h3><hr>' + rows.map(([k,v]) => '<p><strong>' + escapeHTML(k) + ':</strong> ' + escapeHTML(String(v)) + '</p>').join("") + '<hr><p style="text-align:center">সঞ্চয়, ঐক্য ও সহযোগিতার বন্ধন</p>';
+  document.body.appendChild(receipt);
+  printSection("transactionReceiptPrint");
+  const removeReceipt = () => { receipt.remove(); window.removeEventListener("afterprint", removeReceipt); };
+  window.addEventListener("afterprint", removeReceipt);
+  setTimeout(removeReceipt, 1800);
 }
 
 // ------------------------------
@@ -1479,7 +1519,7 @@ async function loadTransactions() {
 
     if (error) {
       records.innerHTML =
-        "<tr><td colspan='6'>সদস্যের তথ্য পাওয়া যায়নি: " +
+        "<tr><td colspan='9'>সদস্যের তথ্য পাওয়া যায়নি: " +
         escapeHTML(error.message) +
         "</td></tr>";
       return;
@@ -1506,7 +1546,7 @@ async function loadTransactions() {
 
   if (error) {
     records.innerHTML =
-      "<tr><td colspan='6'>তথ্য লোড হয়নি: " +
+      "<tr><td colspan='9'>তথ্য লোড হয়নি: " +
       escapeHTML(error.message) +
       "</td></tr>";
     return;
@@ -1562,7 +1602,10 @@ async function loadTransactions() {
     [
       date,
       displayType,
+      item.category ? ("ক্যাটাগরি " + item.category) : "—",
       taka(amount),
+      taka(Number(item.fine || 0)),
+      item.payment_method || "—",
       item.description || ""
     ].forEach(value => {
       const td = document.createElement("td");
@@ -1572,6 +1615,7 @@ async function loadTransactions() {
 
     if (currentRole === "admin") {
       const td = document.createElement("td");
+      td.className = "no-print";
 
       const editBtn = document.createElement("button");
       editBtn.textContent = "সম্পাদনা";
@@ -1591,6 +1635,16 @@ async function loadTransactions() {
       td.append(editBtn, deleteBtn);
       tr.appendChild(td);
     }
+
+    const receiptCell = document.createElement("td");
+    receiptCell.className = "no-print";
+    const receiptBtn = document.createElement("button");
+    receiptBtn.type = "button";
+    receiptBtn.className = "secondary";
+    receiptBtn.textContent = "রসিদ প্রিন্ট";
+    receiptBtn.onclick = () => printTransactionReceipt(item, membersMap[item.member_id] || "");
+    receiptCell.appendChild(receiptBtn);
+    tr.appendChild(receiptCell);
 
     records.appendChild(tr);
   });
@@ -1782,12 +1836,23 @@ async function addTransaction() {
   }
 
   const memberId = $("memberId")?.value;
+  const category = $("amountCategory")?.value;
   const amount = Number($("amount")?.value);
   const kindValue = $("kind")?.value;
+  const paymentMethod = $("paymentMethod")?.value;
+  const fine = Number($("fine")?.value || 0);
   const description = $("note")?.value.trim() || "";
 
-  if (!memberId || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("adminMsg", "সদস্য ও সঠিক পরিমাণ দিন।", "error");
+  if (!memberId || !category || !Number.isFinite(amount) || amount <= 0) {
+    showMessage("adminMsg", "সদস্য, ক্যাটাগরি ও সঠিক পরিমাণ নির্বাচন করুন।", "error");
+    return;
+  }
+  if (!paymentMethod) {
+    showMessage("adminMsg", "লেনদেনের মাধ্যম নির্বাচন করুন।", "error");
+    return;
+  }
+  if (!Number.isFinite(fine) || fine < 0) {
+    showMessage("adminMsg", "জরিমানার পরিমাণ সঠিকভাবে দিন।", "error");
     return;
   }
 
@@ -1813,7 +1878,10 @@ async function addTransaction() {
         member_id: memberId,
         entry_date: entryDate,
         kind: kindValue === "জমা" ? "deposit" : "withdrawal",
+        category: category,
         amount: amount,
+        payment_method: paymentMethod,
+        fine: fine,
         description: description,
         created_by: currentUser.id
       });
@@ -1822,7 +1890,10 @@ async function addTransaction() {
 
     showMessage("adminMsg", "লেনদেন সফলভাবে সংরক্ষণ হয়েছে।", "success");
 
+    $("amountCategory").value = "";
     $("amount").value = "";
+    $("paymentMethod").value = "";
+    $("fine").value = "0";
     $("note").value = "";
 
     await loadTransactions();
@@ -2310,6 +2381,13 @@ async function createMemberAccount() {
 // ------------------------------
 
 function setupEventListeners() {
+  const categorySelect = $("amountCategory");
+  if (categorySelect) {
+    categorySelect.addEventListener("change", () => {
+      const amounts = { A: 500, B: 300, C: 200 };
+      $("amount").value = Object.prototype.hasOwnProperty.call(amounts, categorySelect.value) ? amounts[categorySelect.value] : "";
+    });
+  }
   $("loginBtn").addEventListener("click", signIn);
 
   $("password").addEventListener("keydown", event => {
