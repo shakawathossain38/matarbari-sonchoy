@@ -371,7 +371,7 @@ header p{
 <header>
   <h4>بسم اللہ الرحمن الرحیم</h4>
   <h2>মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ</h2>
-  <p>সঞ্চয়, ঐক্য ও উন্নয়ন</p>
+  <p>সঞ্চয়, ঐক্য ও সহযোগিতার বন্ধন</p>
 </header>
 
 <div class="notice-ticker">
@@ -1263,6 +1263,16 @@ async function saveMemberProfile() {
   try {
     let photoPath = null;
 
+    if (!file) {
+      const { data: existingProfile, error: existingError } = await supabaseClient
+        .from("member_profiles")
+        .select("photo_path")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+      if (existingError) throw existingError;
+      photoPath = existingProfile?.photo_path || null;
+    }
+
     if (file) {
       if (
         !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -1302,7 +1312,7 @@ async function saveMemberProfile() {
 
     const { error } = await supabaseClient
       .from("member_profiles")
-      .insert(row);
+      .upsert(row, { onConflict: "user_id" });
 
     if (error) throw error;
 
@@ -2113,7 +2123,13 @@ async function updateNewPassword() {
     );
     return;
   }
-try {
+
+  if (password !== confirmPassword) {
+    showMessage("resetPasswordMsg", "দুইবারের পাসওয়ার্ড মিলছে না", "error");
+    return;
+  }
+
+  try {
     const { error } =
       await supabaseClient.auth.updateUser({
         password
@@ -2130,6 +2146,7 @@ try {
     $("confirmPassword").value = "";
 
     await supabaseClient.auth.signOut();
+    passwordRecoveryMode = false;
 
     $("resetPasswordPage").classList.add("hidden");
     $("login").classList.remove("hidden");
