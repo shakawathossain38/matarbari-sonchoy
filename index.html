@@ -543,27 +543,7 @@ header p{
   <div class="prayer-section">
     <h3>🕌 আজকের নামাজের সময়সূচী</h3>
 
-    <p id="prayerLocationStatus">
-      আপনার অবস্থান নির্বাচন করুন
-    </p>
-
-    <button type="button" id="getPrayerLocationBtn">
-      <i data-lucide="map-pin"></i>
-      আমার অবস্থান শনাক্ত করুন
-    </button>
-
-    <select id="prayerCitySelect">
-      <option value="">এলাকা নির্বাচন করুন</option>
-      <option value="dhaka">ঢাকা</option>
-      <option value="chittagong">চট্টগ্রাম</option>
-      <option value="coxsbazar">কক্সবাজার</option>
-      <option value="sylhet">সিলেট</option>
-      <option value="rajshahi">রাজশাহী</option>
-      <option value="khulna">খুলনা</option>
-      <option value="barishal">বরিশাল</option>
-      <option value="rangpur">রংপুর</option>
-      <option value="mymensingh">ময়মনসিংহ</option>
-    </select>
+    <p id="prayerLocationStatus">নির্বাচিত এলাকা: চট্টগ্রাম</p>
 
     <div id="prayerTimes">
       <p>নামাজের সময়সূচী লোড হওয়ার অপেক্ষায়...</p>
@@ -1104,6 +1084,8 @@ async function loadDashboard() {
 
     showHomePage();
     startHomepageClock();
+    // নামাজের সময়সূচি সবসময় চট্টগ্রাম এলাকার জন্য স্বয়ংক্রিয়ভাবে লোড হবে।
+    loadPrayerTimes(22.3569, 91.7832, "চট্টগ্রাম");
     showNoticeForm();
 
     await loadNoticeTicker();
@@ -1156,45 +1138,22 @@ function toggleServiceMenu(forceOpen) {
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
-
-  dashboard.querySelectorAll(":scope > section").forEach(section => {
-    section.classList.add("hidden");
-  });
-
+  dashboard.querySelectorAll(":scope > section").forEach(section => section.classList.add("hidden"));
   const firstCard = dashboard.querySelector(":scope > section");
   if (firstCard) firstCard.classList.remove("hidden");
-
-  // সময় ও ক্যালেন্ডার এবং সেবা মেনু দেখাবে
   ["timeCalendarPrayerCard", "memberMenu", "serviceMenuPanel"].forEach(id => {
     if ($(id)) $(id).classList.remove("hidden");
   });
-
-  // সার্ভিসগুলো সবসময় খোলা থাকবে
-  if ($("serviceMenuToggle")) {
-    $("serviceMenuToggle").classList.add("hidden");
-  }
-
-  if ($("serviceMenuPanel")) {
-    $("serviceMenuPanel").classList.remove("hidden");
-  }
-
-  // অ্যাডমিন পেজগুলো বন্ধ থাকবে
-  document.querySelectorAll(".admin-service-page").forEach(page => {
-    page.classList.add("hidden");
-  });
-
+  if ($("serviceMenuToggle")) $("serviceMenuToggle").classList.add("hidden");
+  document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
   if ($("admin")) $("admin").classList.add("hidden");
   if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
-
-  // অ্যাডমিন মেনু বন্ধ
+  toggleServiceMenu(false);
   toggleAdminServiceMenu(false);
-
-  document.querySelectorAll("[data-nav]").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.nav === "home");
-  });
-
+  document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "home"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 function openServicePage(id) {
   const target = $(id);
   if (!target) {
@@ -2617,25 +2576,6 @@ function setupEventListeners() {
   $("closeEditBtn").addEventListener("click", () => {
     $("adminEditCard").classList.add("hidden");
   });
-
-  $("getPrayerLocationBtn").addEventListener(
-    "click",
-    detectPrayerLocation
-  );
- $("prayerCitySelect").addEventListener(
-    "change",
-    function () {
-      const city = prayerCities[this.value];
-
-      if (city) {
-        loadPrayerTimes(
-          city.lat,
-          city.lon,
-          city.name
-        );
-      }
-    }
-  );
 
   $("serviceMenuToggle")?.addEventListener("click", () => toggleServiceMenu());
   $("adminServiceToggle")?.addEventListener("click", () => toggleAdminServiceMenu());
