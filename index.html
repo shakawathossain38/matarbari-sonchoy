@@ -4,10 +4,10 @@
   <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#145c42">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="সঞ্চয় ও ঐক্য সংঘ">
+<meta name="apple-mobile-web-app-title" content="MSUA">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ</title>
+<title>MSUA | মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#145c42;--green2:#16734f;--ink:#18372c;--muted:#718078;--bg:#f3f7f4;--line:#e4ece6;--white:#fff}
@@ -269,6 +269,9 @@ header p{
   }
 
   
+
+
+/* MSUA clock, calendar and prayer-time components */
 /* Clock and Calendar */
 .time-display{
   text-align:center;
@@ -1263,16 +1266,6 @@ async function saveMemberProfile() {
   try {
     let photoPath = null;
 
-    if (!file) {
-      const { data: existingProfile, error: existingError } = await supabaseClient
-        .from("member_profiles")
-        .select("photo_path")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-      if (existingError) throw existingError;
-      photoPath = existingProfile?.photo_path || null;
-    }
-
     if (file) {
       if (
         !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
@@ -1312,7 +1305,7 @@ async function saveMemberProfile() {
 
     const { error } = await supabaseClient
       .from("member_profiles")
-      .upsert(row, { onConflict: "user_id" });
+      .insert(row);
 
     if (error) throw error;
 
@@ -2123,13 +2116,7 @@ async function updateNewPassword() {
     );
     return;
   }
-
-  if (password !== confirmPassword) {
-    showMessage("resetPasswordMsg", "দুইবারের পাসওয়ার্ড মিলছে না", "error");
-    return;
-  }
-
-  try {
+try {
     const { error } =
       await supabaseClient.auth.updateUser({
         password
@@ -2146,7 +2133,6 @@ async function updateNewPassword() {
     $("confirmPassword").value = "";
 
     await supabaseClient.auth.signOut();
-    passwordRecoveryMode = false;
 
     $("resetPasswordPage").classList.add("hidden");
     $("login").classList.remove("hidden");
@@ -2311,7 +2297,15 @@ function detectPrayerLocation() {
   );
   }
 
-  // ------------------------------
+  
+// সদস্য অ্যাকাউন্ট তৈরি: MSUA-র নির্দিষ্ট Edge Function যাচাই না হওয়া পর্যন্ত
+// ভুল API-তে অনুরোধ পাঠানো হবে না। বাকি অ্যাপ স্বাভাবিকভাবে চলবে।
+async function createMemberAccount() {
+  if (currentRole !== "admin") return;
+  showMessage("createMsg", "সদস্য অ্যাকাউন্ট তৈরির সার্ভার ফাংশন এখনো সংযুক্ত করা হয়নি।", "error");
+}
+
+// ------------------------------
 // সব বাটনের ইভেন্ট
 // ------------------------------
 
@@ -2329,10 +2323,7 @@ function setupEventListeners() {
     saveMemberProfile
   );
 
-  $("createAccountBtn").addEventListener(
-    "click",
-    createMemberAccount
-  );
+  $("createAccountBtn")?.addEventListener("click", createMemberAccount);
 
   $("resetPasswordBtn").addEventListener(
     "click",
@@ -2434,31 +2425,6 @@ if ("serviceWorker" in navigator) {
   });
 }
   
-// সেবা মেনুর ক্লিক ইভেন্ট
-document.querySelectorAll(".menu-item[data-target]").forEach(item => {
-  item.addEventListener("click", () => {
-    const targetId = item.dataset.target;
-    const target = $(targetId);
-
-    if (!target) {
-      alert("এই সেবাটি খুঁজে পাওয়া যায়নি।");
-      return;
-    }
-
-    // অ্যাডমিন প্যানেল শুধু অ্যাডমিনের জন্য
-    if (targetId === "admin" && currentRole !== "admin") {
-      alert("এই প্যানেল ব্যবহারের অনুমতি নেই।");
-      return;
-    }
-
-    target.classList.remove("hidden");
-
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  });
-});
 // ------------------------------
 // ওয়েবসাইট চালু
 // ------------------------------
