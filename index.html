@@ -1040,39 +1040,39 @@ function showHomePage() {
 
 function openServicePage(id) {
   if (id === "admin" && currentRole !== "admin") {
+    alert("এই প্যানেল ব্যবহারের অনুমতি নেই।");
     return;
   }
 
-  const pages = [
-    "timeCalendarPrayerCard",
-    "memberMenu",
-    "memberProfileArea",
-    "accountCard",
-    "balanceCard",
-    "recordsCard",
-    "noticeCard",
-    "helpCard",
-    "admin"
-  ];
-
-  pages.forEach(page => {
-    if ($(page)) $(page).classList.add("hidden");
-  });
-
-  if ($(id)) {
-    $(id).classList.remove("hidden");
-    $(id).scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+  const target = $(id);
+  if (!target) {
+    console.error("Service page not found:", id);
+    alert("এই সেবার পেজ পাওয়া যায়নি: " + id);
+    return;
   }
 
-  document.querySelectorAll("[data-nav]").forEach(btn => {
-    btn.classList.toggle(
-      "active",
-      btn.dataset.nav === "menu"
-    );
+  if ($("dashboard")) $("dashboard").classList.remove("hidden");
+
+  const pages = [
+    "timeCalendarPrayerCard", "memberMenu", "memberProfileArea",
+    "accountCard", "balanceCard", "recordsCard", "noticeCard",
+    "helpCard", "admin", "adminEditCard"
+  ];
+
+  pages.forEach(pageId => {
+    const page = $(pageId);
+    if (page) page.classList.add("hidden");
   });
+
+  target.classList.remove("hidden");
+
+  document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.nav === "menu");
+  });
+
+  setTimeout(() => {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 50);
 }
 
 // ------------------------------
@@ -2433,6 +2433,16 @@ setupEventListeners();
 initialize();
       
   
+
+// সেবা মেনুর নির্ভরযোগ্য ক্লিক হ্যান্ডলার
+document.addEventListener("click", function(event) {
+  const item = event.target.closest(".menu-item[data-target]");
+  if (!item) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openServicePage(item.getAttribute("data-target"));
+}, true);
+
 </script>
 </body>
 </html>
