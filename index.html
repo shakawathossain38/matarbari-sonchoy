@@ -1138,19 +1138,42 @@ function toggleServiceMenu(forceOpen) {
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
-  dashboard.querySelectorAll(":scope > section").forEach(section => section.classList.add("hidden"));
+
+  dashboard.querySelectorAll(":scope > section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
   const firstCard = dashboard.querySelector(":scope > section");
   if (firstCard) firstCard.classList.remove("hidden");
+
+  // সময়, ক্যালেন্ডার ও সেবা মেনু দেখাবে
   ["timeCalendarPrayerCard", "memberMenu", "serviceMenuPanel"].forEach(id => {
     if ($(id)) $(id).classList.remove("hidden");
   });
-  if ($("serviceMenuToggle")) $("serviceMenuToggle").classList.add("hidden");
-  document.querySelectorAll(".admin-service-page").forEach(page => page.classList.remove("hidden"));
+
+  // সেবাগুলো সরাসরি হোমপেজে দৃশ্যমান থাকবে
+  if ($("serviceMenuToggle")) {
+    $("serviceMenuToggle").classList.add("hidden");
+  }
+
+  if ($("serviceMenuPanel")) {
+    $("serviceMenuPanel").classList.remove("hidden");
+  }
+
+  // অ্যাডমিন পেজগুলো বন্ধ থাকবে
+  document.querySelectorAll(".admin-service-page").forEach(page => {
+    page.classList.add("hidden");
+  });
+
   if ($("admin")) $("admin").classList.add("hidden");
   if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
-  toggleServiceMenu(false);
+
   toggleAdminServiceMenu(false);
-  document.querySelectorAll("[data-nav]").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === "home"));
+
+  document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.nav === "home");
+  });
+
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
