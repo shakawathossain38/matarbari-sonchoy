@@ -2231,67 +2231,122 @@ async function confirmPhotoCrop() {
 // ------------------------------
 
 function setupEventListeners() {
-  $('profilePhoto')?.addEventListener('change', function(){ openPhotoCropper(this); });
-  $('editPhoto')?.addEventListener('change', function(){ openPhotoCropper(this); });
-  $('cropCancelBtn')?.addEventListener('click', () => closePhotoCropper(true));
-  $('cropConfirmBtn')?.addEventListener('click', confirmPhotoCrop);
-  const categorySelect = $("amountCategory");
-  if (categorySelect) {
-    categorySelect.addEventListener("change", () => {
-      const amounts = { A: 500, B: 300, C: 200 };
-      $("amount").value = Object.prototype.hasOwnProperty.call(amounts, categorySelect.value) ? amounts[categorySelect.value] : "";
-    });
-  }
-  $("loginBtn").addEventListener("click", signIn);
 
-  $("password").addEventListener("keydown", event => {
-    if (event.key === "Enter") signIn();
+  // Profile photo crop
+  $('profilePhoto')?.addEventListener('change', function () {
+    openPhotoCropper(this);
   });
 
-  $("logoutBtn").addEventListener("click", logout);
+  $('editPhoto')?.addEventListener('change', function () {
+    openPhotoCropper(this);
+  });
 
-  $("saveMemberProfile").addEventListener(
+  $('cropCancelBtn')?.addEventListener('click', () => {
+    closePhotoCropper(true);
+  });
+
+  $('cropConfirmBtn')?.addEventListener('click', confirmPhotoCrop);
+
+
+  // Category amount selection
+  const categorySelect = $("amountCategory");
+
+  if (categorySelect) {
+    categorySelect.addEventListener("change", () => {
+      const amounts = {
+        A: 500,
+        B: 300,
+        C: 200
+      };
+
+      $("amount").value =
+        Object.prototype.hasOwnProperty.call(amounts, categorySelect.value)
+          ? amounts[categorySelect.value]
+          : "";
+    });
+  }
+
+
+  // Login
+  $("loginBtn")?.addEventListener("click", signIn);
+
+  $("password")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      signIn();
+    }
+  });
+
+
+  // Logout
+  $("logoutBtn")?.addEventListener("click", logout);
+
+
+  // Save member profile
+  $("saveMemberProfile")?.addEventListener(
     "click",
     saveMemberProfile
   );
 
-  $("createAccountBtn")?.addEventListener("click", createMemberAccount);
 
-  $("resetPasswordBtn").addEventListener(
+  // Create member account
+  $("createAccountBtn")?.addEventListener(
+    "click",
+    createMemberAccount
+  );
+
+
+  // Reset password
+  $("resetPasswordBtn")?.addEventListener(
     "click",
     resetMemberPassword
   );
 
-  $("transactionBtn").addEventListener(
+
+  // Add transaction
+  $("transactionBtn")?.addEventListener(
     "click",
     addTransaction
   );
 
-  $("saveAdminEditBtn").addEventListener(
+
+  // Admin profile edit
+  $("saveAdminEditBtn")?.addEventListener(
     "click",
     saveAdminProfileEdit
   );
 
-  $("closeEditBtn").addEventListener("click", () => {
-    $("adminEditCard").classList.add("hidden");
-  });
-}
-  $("adminServiceToggle")?.addEventListener("click", () => toggleAdminServiceMenu());
 
+  // Close admin edit
+  $("closeEditBtn")?.addEventListener("click", () => {
+    $("adminEditCard")?.classList.add("hidden");
+  });
+
+
+  // Admin service menu
+  $("adminServiceToggle")?.addEventListener("click", () => {
+    toggleAdminServiceMenu();
+  });
+
+
+  // Navigation
   document.querySelectorAll("[data-nav]").forEach(btn => {
+
     btn.addEventListener("click", () => {
+
       const nav = btn.dataset.nav;
 
       if (nav === "home") {
         showHomePage();
       }
 
-
       if (nav === "notice") {
         openServicePage("noticeCard");
       }
+
     });
+
   });
+
 }
 // ------------------------------
 // Supabase Auth Recovery Listener
