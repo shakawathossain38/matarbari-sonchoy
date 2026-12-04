@@ -717,6 +717,37 @@ header p{
   </button><button type="button" onclick="printSection('recordsCard')">🖨️ লেনদেনের তালিকা প্রিন্ট করুন</button></div>
   <h3>লেনদেনের বিবরণ</h3>
   <div class="table-wrap">
+
+<div class="transaction-filters hidden no-print" id="transactionFilters">
+  <input
+    type="text"
+    id="transactionMemberSearch"
+    placeholder="সদস্য ID দিয়ে খুঁজুন (যেমন MSH001)"
+  >
+
+  <input
+    type="month"
+    id="transactionMonthFilter"
+  >
+
+  <button
+    type="button"
+    onclick="loadTransactions()"
+  >
+    খুঁজুন
+  </button>
+
+  <button
+    type="button"
+    onclick="
+      document.getElementById('transactionMemberSearch').value='';
+      document.getElementById('transactionMonthFilter').value='';
+      loadTransactions();
+    "
+  >
+    সব দেখুন
+  </button>
+</div>
     <table>
 <thead>
   <tr>
@@ -1690,10 +1721,15 @@ async function addNotice() {
 // লেনদেন
 // ------------------------------
 
+
 async function loadTransactions() {
   const records = $("records");
   let membersMap = {};
+  let membersInfo = {};
 
+  if (!records) return;
+
+  // অ্যাডমিনের জন্য সদস্যের তালিকা
   if (currentRole === "admin") {
     const { data: members, error } = await supabaseClient
       .from("member_directory")
@@ -1710,15 +1746,16 @@ async function loadTransactions() {
     (members || []).forEach(member => {
       membersMap[member.auth_user_id] =
         member.member_code + " - " + member.full_name;
+
+      membersInfo[member.auth_user_id] = member;
     });
   }
 
+  // লেনদেন লোড
   let query = supabaseClient
     .from("transactions")
     .select("*")
-    .order("entry_date", {
-      ascending: false
-    });
+    .order("entry_date", { ascending: false });
 
   if (currentRole !== "admin") {
     query = query.eq("member_id", currentUser.id);
@@ -1734,22 +1771,86 @@ async function loadTransactions() {
     return;
   }
 
+  // অ্যাডমিনের সার্চ ফিল্টার
+  let filteredData = data || [];
+
+  if (currentRole === "admin") {
+    const searchText =
+      $("transactionMemberSearch")?.value
+        .trim()
+        .toUpperCase() || "";
+
+    const selectedMonth =
+      $("transactionMonthFilter")?.value || "";
+
+    if (searchText) {
+      filteredData = filteredData.filter(item => {
+        const member = membersInfo[item.member_id];
+
+        if (!member) return false;
+
+        return (
+          String(member.member_code || "")
+            .toUpperCase()
+            .includes(searchText) ||
+          String(member.full_name || "")
+            .toUpperCase()
+            .includes(searchText)
+        );
+      });
+    }
+
+    if (selectedMonth) {
+      filteredData = filteredData.filter(item =>
+        String(item.entry_date || "")
+          .startsWith(selectedMonth)
+      );
+    }
+
+    // MSH001 থেকে MSH013 ক্রমানুসারে সাজানো
+    filteredData.sort((a, b) => {
+      const codeA =
+        membersInfo[a.member_id]?.member_code || "";
+
+      const codeB =
+        membersInfo[b.member_id]?.member_code || "";
+
+      const numberA =
+        Number(String(codeA).match(/\d+/)?.[0] || 0);
+
+      const numberB =
+        Number(String(codeB).match(/\d+/)?.[0] || 0);
+
+      if (numberA !== numberB) {
+        return numberA - numberB;
+      }
+
+      return String(b.entry_date || "")
+        .localeCompare(String(a.entry_date || ""));
+    });
+  }
+
   let deposit = 0;
   let withdraw = 0;
 
   records.innerHTML = "";
 
-  $("memberHead").classList.toggle(
+  $("memberHead")?.classList.toggle(
     "hidden",
     currentRole !== "admin"
   );
 
-  $("adminActionHead").classList.toggle(
-    "hidden",
-    currentRole !== "admin"
-  );
+$("adminActionHead")?.classList.toggle(
+  "hidden",
+  currentRole !== "admin"
+);
 
-  (data || []).forEach(item => {
+$("transactionFilters")?.classList.toggle(
+  "hidden",
+  currentRole !== "admin"
+);
+
+filteredData.forEach(item => { 
     const amount = Number(item.amount || 0);
     const type = String(item.kind || "")
       .trim()
@@ -1759,9 +1860,8 @@ async function loadTransactions() {
     if (type === "withdrawal") withdraw += amount;
 
     const date = item.entry_date
-      ? new Date(
-          item.entry_date + "T00:00:00"
-        ).toLocaleDateString("bn-BD")
+      ? new Date(item.entry_date + "T00:00:00")
+          .toLocaleDateString("bn-BD")
       : "";
 
     const displayType = {
@@ -1784,7 +1884,7 @@ async function loadTransactions() {
     [
       date,
       displayType,
-      item.category ? ("ক্যাটাগরি " + item.category) : "—",
+      item.category ? "ক্যাটাগরি " + item.category : "—",
       taka(amount),
       taka(Number(item.fine || 0)),
       item.payment_method || "—",
@@ -1820,11 +1920,18 @@ async function loadTransactions() {
 
     const receiptCell = document.createElement("td");
     receiptCell.className = "no-print";
+
     const receiptBtn = document.createElement("button");
     receiptBtn.type = "button";
     receiptBtn.className = "secondary";
     receiptBtn.textContent = "রসিদ প্রিন্ট";
-    receiptBtn.onclick = () => printTransactionReceipt(item, membersMap[item.member_id] || "");
+
+    receiptBtn.onclick = () =>
+      printTransactionReceipt(
+        item,
+        membersMap[item.member_id] || ""
+      );
+
     receiptCell.appendChild(receiptBtn);
     tr.appendChild(receiptCell);
 
