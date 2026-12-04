@@ -851,7 +851,11 @@ header p{
 <div class="card admin-service-page" id="adminTransactionPage"><button type="button" class="secondary service-page-back no-print" onclick="showHomePage()">← হোমে ফিরুন</button><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
 <label>সদস্য নির্বাচন</label><select id="memberId"><option value="">সদস্য নির্বাচন করুন</option></select>
 <label>পরিমাণ (Amount) — ক্যাটাগরি A (৳৫০০) / B (৳৩০০) / C (৳২০০)</label><select id="amountCategory"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="A">ক্যাটাগরি A — ৳৫০০</option><option value="B">ক্যাটাগরি B — ৳৩০০</option><option value="C">ক্যাটাগরি C — ৳২০০</option></select>
-<label>নির্ধারিত পরিমাণ (টাকা)</label><input id="amount" type="number" min="1" readonly placeholder="ক্যাটাগরি নির্বাচন করলে পরিমাণ আসবে">
+<label>নির্ধারিত পরিমাণ (টাকা)</label>
+<input id="amount" type="number" min="1" readonly placeholder="ক্যাটাগরি নির্বাচন করলে পরিমাণ আসবে">
+
+<label for="entryDate">লেনদেনের তারিখ</label>
+<input type="date" id="entryDate" required>
 <label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা (Deposit)</option><option value="উত্তোলন">উত্তোলন (Withdrawal)</option></select>
 <label>লেনদেনের মাধ্যম</label><select id="paymentMethod"><option value="">মাধ্যম নির্বাচন করুন</option><option value="Cash">Cash</option><option value="Nagad">Nagad</option><option value="bKash">bKash</option><option value="Bank">Bank</option></select>
 <label>জরিমানা (টাকা)</label><input id="fine" type="number" min="0" value="0" placeholder="জরিমানা না থাকলে ০ দিন">
@@ -2118,6 +2122,7 @@ async function resetMemberPassword() {
 // ------------------------------
 
 
+
 async function addTransaction() {
   if (currentRole !== "admin") {
     showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error");
@@ -2131,15 +2136,23 @@ async function addTransaction() {
   const paymentMethod = $("paymentMethod")?.value;
   const fine = Number($("fine")?.value || 0);
   const description = $("note")?.value.trim() || "";
+  const entryDate = $("entryDate")?.value;
 
   if (!memberId || !category || !Number.isFinite(amount) || amount <= 0) {
     showMessage("adminMsg", "সদস্য, ক্যাটাগরি ও সঠিক পরিমাণ নির্বাচন করুন।", "error");
     return;
   }
+
+  if (!entryDate) {
+    showMessage("adminMsg", "লেনদেনের তারিখ নির্বাচন করুন।", "error");
+    return;
+  }
+
   if (!paymentMethod) {
     showMessage("adminMsg", "লেনদেনের মাধ্যম নির্বাচন করুন।", "error");
     return;
   }
+
   if (!Number.isFinite(fine) || fine < 0) {
     showMessage("adminMsg", "জরিমানার পরিমাণ সঠিকভাবে দিন।", "error");
     return;
@@ -2154,13 +2167,6 @@ async function addTransaction() {
   if (btn) btn.disabled = true;
 
   try {
-    const entryDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Dhaka",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-
     const { error } = await supabaseClient
       .from("transactions")
       .insert({
@@ -2179,6 +2185,7 @@ async function addTransaction() {
 
     showMessage("adminMsg", "লেনদেন সফলভাবে সংরক্ষণ হয়েছে।", "success");
 
+    $("entryDate").value = "";
     $("amountCategory").value = "";
     $("amount").value = "";
     $("paymentMethod").value = "";
