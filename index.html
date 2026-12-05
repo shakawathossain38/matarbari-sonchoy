@@ -1754,9 +1754,8 @@ function toggleServiceMenu(forceOpen) {
   panel.classList.toggle("hidden", !shouldOpen);
   toggle.setAttribute("aria-expanded", String(shouldOpen));
   if ($("serviceMenuArrow")) $("serviceMenuArrow").textContent = shouldOpen ? "⌃" : "⌄";
+console.log("Menu clicked:", shouldOpen, panel.className);
 }
-
-
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
