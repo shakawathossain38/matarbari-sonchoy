@@ -1103,7 +1103,7 @@ header p{
 </section>
 
 <section id="dashboard" class="hidden">
-<section class="card">
+<section class="card" id="dashboardHeaderCard">
 <div class="section-title"><h3 id="welcome">স্বাগতম</h3><button class="secondary" id="logoutBtn">লগআউট</button></div>
 <div id="memberSummary" class="profile-head hidden">
 <img id="summaryPhoto" class="profile-photo" alt="সদস্যের ছবি">
@@ -1201,37 +1201,41 @@ header p{
     <h3>সকল সেবা</h3>
     <p>আপনার প্রয়োজনীয় সেবা নির্বাচন করুন</p>
 
-    <div class="msua-services-grid">
-      <div class="menu-item" data-target="accountCard">
-        <i data-lucide="wallet" class="digital-icon"></i>
-        <span>সঞ্চয়ের হিসাব</span>
-      </div>
+ <div class="admin-service-group hidden" id="adminServiceGroup">
 
-      <div class="menu-item" data-target="noticeCard">
-        <i data-lucide="bell" class="digital-icon"></i>
-        <span>নোটিশ</span>
-      </div>
+  <button type="button"
+    class="menu-item admin-group-toggle"
+    id="adminServiceToggle"
+    aria-expanded="false"
+    aria-controls="adminServiceSubmenu">
 
-      <div class="menu-item" data-target="recordsCard">
-        <i data-lucide="book-open" class="digital-icon"></i>
-        <span>লেনদেন</span>
-      </div>
+    <i data-lucide="shield-check" class="digital-icon"></i>
+    <span>অ্যাডমিন প্যানেল</span>
+    <span id="adminServiceArrow">⌄</span>
+  </button>
 
-      <div class="menu-item" data-target="balanceCard">
-        <i data-lucide="chart-no-axes-combined" class="digital-icon"></i>
-        <span>ব্যালেন্স চেক</span>
-      </div>
+  <div class="admin-submenu hidden" id="adminServiceSubmenu">
+    <button type="button" class="admin-submenu-item"
+      id="adminCreateMenuItem" data-target="adminCreateMemberPage">
+      সদস্য অ্যাকাউন্ট তৈরি
+    </button>
 
-      <div class="menu-item" data-target="helpCard">
-        <i data-lucide="headset" class="digital-icon"></i>
-        <span>যোগাযোগ</span>
-      </div>
+    <button type="button" class="admin-submenu-item"
+      id="adminResetMenuItem" data-target="adminResetPasswordPage">
+      সদস্যের পাসওয়ার্ড রিসেট
+    </button>
 
-      <div class="menu-item" data-target="memberProfileArea">
-        <i data-lucide="user-round" class="digital-icon"></i>
-        <span>আমার প্রোফাইল</span>
-      </div>
-    </div>
+    <button type="button" class="admin-submenu-item"
+      id="adminTransactionMenuItem" data-target="adminTransactionPage">
+      সদস্যের জমা/উত্তোলন যোগ
+    </button>
+
+    <button type="button" class="admin-submenu-item"
+      id="adminProfilesMenuItem" data-target="adminMemberProfilesPage">
+      সদস্যদের প্রোফাইল সম্পাদনা
+    </button>
+  </div>
+</div>
   </div>
 
 </section>
@@ -1890,54 +1894,65 @@ function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
 
-dashboard.querySelectorAll(":scope > section").forEach(section => {
-  section.classList.add("hidden");
-});
+  // ড্যাশবোর্ডের সব প্রধান সেকশন প্রথমে লুকাবে
+  dashboard.querySelectorAll(":scope > section").forEach(section => {
+    section.classList.add("hidden");
+  });
 
-if ($("timeCalendarPrayerCard")) {
-  $("timeCalendarPrayerCard").classList.remove("hidden");
-}
+  // স্বাগতম ও লগআউট অংশ দেখাবে
+  $("dashboardHeaderCard")?.classList.remove("hidden");
 
-if ($("serviceMenuPanel")) {
-  $("serviceMenuPanel").classList.remove("hidden");
-  $("serviceMenuPanel").style.display = "grid";
-}
+  // ঘড়ি, নামাজের সময় ও সেবার অংশ দেখাবে
+  $("timeCalendarPrayerCard")?.classList.remove("hidden");
 
-  // ডিজিটাল ড্যাশবোর্ড দেখাবে
-  if ($("timeCalendarPrayerCard")) {
-    $("timeCalendarPrayerCard").classList.remove("hidden");
-  }
-
-  // সেবাগুলো সরাসরি ড্যাশবোর্ডে দেখাবে
-  if ($("serviceMenuToggle")) {
-    $("serviceMenuToggle").classList.add("hidden");
-  }
-
+  // সেবাগুলো দেখাবে
+  $("serviceMenuPanel")?.classList.remove("hidden");
   if ($("serviceMenuPanel")) {
-    $("serviceMenuPanel").classList.remove("hidden");
     $("serviceMenuPanel").style.display = "grid";
   }
 
-  // সদস্য মেনু বন্ধ
-  if ($("memberMenu")) {
-    $("memberMenu").classList.add("hidden");
+  // সেবা মেনুর পুরোনো বাটন লুকাবে
+  $("serviceMenuToggle")?.classList.add("hidden");
+
+  // অ্যাডমিন প্যানেল শুধু অ্যাডমিনের জন্য
+  $("adminServiceGroup")?.classList.toggle(
+    "hidden",
+    currentRole !== "admin"
+  );
+
+  // অ্যাডমিন সাবমেনু বন্ধ রাখবে
+  $("adminServiceSubmenu")?.classList.add("hidden");
+  $("adminServiceToggle")?.setAttribute("aria-expanded", "false");
+  if ($("adminServiceArrow")) {
+    $("adminServiceArrow").textContent = "⌄";
   }
 
-  // অ্যাডমিন পেজগুলো বন্ধ
+  // পুরোনো মেনু বন্ধ
+  $("memberMenu")?.classList.add("hidden");
+
+  // অ্যাডমিনের আলাদা পেজগুলো বন্ধ
   document.querySelectorAll(".admin-service-page").forEach(page => {
     page.classList.add("hidden");
   });
 
-  if ($("admin")) $("admin").classList.add("hidden");
-  if ($("adminEditCard")) $("adminEditCard").classList.add("hidden");
+  $("admin")?.classList.add("hidden");
+  $("adminEditCard")?.classList.add("hidden");
 
-  toggleAdminServiceMenu(false);
+  // অ্যাডমিন মেনু বন্ধ
+  if (typeof toggleAdminServiceMenu === "function") {
+    toggleAdminServiceMenu(false);
+  }
 
+  // হোম নেভিগেশন সক্রিয়
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.nav === "home");
   });
 
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
 }
 
 function openServicePage(id) {
