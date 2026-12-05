@@ -1890,29 +1890,31 @@ function toggleServiceMenu(forceOpen) {
 
 
 
+
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
 
-  // ড্যাশবোর্ডের সব প্রধান সেকশন প্রথমে লুকাবে
+  // সব প্রধান সেকশন প্রথমে লুকাবে
   dashboard.querySelectorAll(":scope > section").forEach(section => {
     section.classList.add("hidden");
   });
 
-  // স্বাগতম ও লগআউট অংশ দেখাবে
+  // হেডার ও লগআউট দেখাবে
   $("dashboardHeaderCard")?.classList.remove("hidden");
 
-  // ঘড়ি, নামাজের সময় ও সেবার অংশ দেখাবে
+  // ঘড়ি, নামাজের সময় ও সেবা দেখাবে
   $("timeCalendarPrayerCard")?.classList.remove("hidden");
 
-  // সেবাগুলো দেখাবে
-  $("serviceMenuPanel")?.classList.remove("hidden");
-  if ($("serviceMenuPanel")) {
-    $("serviceMenuPanel").style.display = "grid";
-  }
+  // নতুন সেবাগুলো দেখাবে
+  const servicesGrid = document.querySelector(
+    "#timeCalendarPrayerCard .msua-services-grid"
+  );
 
-  // সেবা মেনুর পুরোনো বাটন লুকাবে
-  $("serviceMenuToggle")?.classList.add("hidden");
+  if (servicesGrid) {
+    servicesGrid.classList.remove("hidden");
+    servicesGrid.style.display = "grid";
+  }
 
   // অ্যাডমিন প্যানেল শুধু অ্যাডমিনের জন্য
   $("adminServiceGroup")?.classList.toggle(
@@ -1920,17 +1922,19 @@ function showHomePage() {
     currentRole !== "admin"
   );
 
-  // অ্যাডমিন সাবমেনু বন্ধ রাখবে
+  // অ্যাডমিন সাবমেনু বন্ধ
   $("adminServiceSubmenu")?.classList.add("hidden");
   $("adminServiceToggle")?.setAttribute("aria-expanded", "false");
+
   if ($("adminServiceArrow")) {
     $("adminServiceArrow").textContent = "⌄";
   }
 
   // পুরোনো মেনু বন্ধ
   $("memberMenu")?.classList.add("hidden");
+  $("serviceMenuToggle")?.classList.add("hidden");
 
-  // অ্যাডমিনের আলাদা পেজগুলো বন্ধ
+  // অ্যাডমিনের আলাদা পেজ বন্ধ
   document.querySelectorAll(".admin-service-page").forEach(page => {
     page.classList.add("hidden");
   });
@@ -1938,12 +1942,10 @@ function showHomePage() {
   $("admin")?.classList.add("hidden");
   $("adminEditCard")?.classList.add("hidden");
 
-  // অ্যাডমিন মেনু বন্ধ
   if (typeof toggleAdminServiceMenu === "function") {
     toggleAdminServiceMenu(false);
   }
 
-  // হোম নেভিগেশন সক্রিয়
   document.querySelectorAll("[data-nav]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.nav === "home");
   });
