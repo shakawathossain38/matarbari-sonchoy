@@ -3122,6 +3122,7 @@ document.addEventListener("click", function(event) {
   openServicePage(item.getAttribute("data-target"));
 }, true);
 
+
 function updateMSUAClock() {
   const now = new Date();
 
@@ -3133,9 +3134,13 @@ function updateMSUAClock() {
       second: "2-digit",
       hour12: true
     }).format(now);
+}
+
+function updateMSUADates() {
+  const now = new Date();
 
   $("weekdayDate").textContent =
-    new Intl.DateTimeFormat("bn-BD", {
+    new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Dhaka",
       weekday: "long",
       day: "numeric",
@@ -3151,7 +3156,7 @@ function updateMSUAClock() {
     }).format(now);
 
   $("banglaDate").textContent =
-    new Intl.DateTimeFormat("bn-BD-u-ca-beng", {
+    new Intl.DateTimeFormat("en-GB-u-ca-beng", {
       timeZone: "Asia/Dhaka",
       day: "numeric",
       month: "long",
@@ -3159,7 +3164,7 @@ function updateMSUAClock() {
     }).format(now);
 
   $("hijriDate").textContent =
-    new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", {
+    new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", {
       timeZone: "Asia/Dhaka",
       day: "numeric",
       month: "long",
@@ -3168,7 +3173,11 @@ function updateMSUAClock() {
 }
 
 updateMSUAClock();
+updateMSUADates();
+
 setInterval(updateMSUAClock, 1000);
+setInterval(updateMSUADates, 60000);
+
 
 </script>
 </body>
