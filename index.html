@@ -1906,15 +1906,11 @@ function showHomePage() {
   // ঘড়ি, নামাজের সময় ও সেবা দেখাবে
   $("timeCalendarPrayerCard")?.classList.remove("hidden");
 
-  // নতুন সেবাগুলো দেখাবে
-  const servicesGrid = document.querySelector(
-    "#timeCalendarPrayerCard .msua-services-grid"
-  );
-
-  if (servicesGrid) {
-    servicesGrid.classList.remove("hidden");
-    servicesGrid.style.display = "grid";
-  }
+  // ছয়টি সেবা দেখাবে
+if ($("serviceMenuPanel")) {
+  $("serviceMenuPanel").classList.remove("hidden");
+  $("serviceMenuPanel").style.display = "grid";
+}
 
   // অ্যাডমিন প্যানেল শুধু অ্যাডমিনের জন্য
   $("adminServiceGroup")?.classList.toggle(
