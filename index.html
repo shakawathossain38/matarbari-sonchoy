@@ -1890,9 +1890,18 @@ function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
 
-  dashboard.querySelectorAll(":scope > section").forEach(section => {
-    section.classList.add("hidden");
-  });
+dashboard.querySelectorAll(":scope > section").forEach(section => {
+  section.classList.add("hidden");
+});
+
+if ($("timeCalendarPrayerCard")) {
+  $("timeCalendarPrayerCard").classList.remove("hidden");
+}
+
+if ($("serviceMenuPanel")) {
+  $("serviceMenuPanel").classList.remove("hidden");
+  $("serviceMenuPanel").style.display = "grid";
+}
 
   // ডিজিটাল ড্যাশবোর্ড দেখাবে
   if ($("timeCalendarPrayerCard")) {
