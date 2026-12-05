@@ -1776,6 +1776,7 @@ function toggleServiceMenu(forceOpen) {
   }
 }
 
+
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
@@ -1784,26 +1785,27 @@ function showHomePage() {
     section.classList.add("hidden");
   });
 
-  // শুধু ডিজিটাল হোম ড্যাশবোর্ড দেখাবে
-  ["timeCalendarPrayerCard"].forEach(id => {
-    if ($(id)) $(id).classList.remove("hidden");
-  });
+  // ডিজিটাল ড্যাশবোর্ড দেখাবে
+  if ($("timeCalendarPrayerCard")) {
+    $("timeCalendarPrayerCard").classList.remove("hidden");
+  }
 
-  // সেবা মেনু বন্ধ থাকবে, মেনু বাটন দেখা যাবে
+  // সেবাগুলো সরাসরি ড্যাশবোর্ডে দেখাবে
   if ($("serviceMenuToggle")) {
-    $("serviceMenuToggle").classList.remove("hidden");
-    $("serviceMenuToggle").setAttribute("aria-expanded", "false");
+    $("serviceMenuToggle").classList.add("hidden");
   }
 
   if ($("serviceMenuPanel")) {
-    $("serviceMenuPanel").classList.add("hidden");
+    $("serviceMenuPanel").classList.remove("hidden");
+    $("serviceMenuPanel").style.display = "grid";
   }
 
+  // সদস্য মেনু বন্ধ
   if ($("memberMenu")) {
     $("memberMenu").classList.add("hidden");
   }
 
-  // অ্যাডমিন পেজগুলো বন্ধ থাকবে
+  // অ্যাডমিন পেজগুলো বন্ধ
   document.querySelectorAll(".admin-service-page").forEach(page => {
     page.classList.add("hidden");
   });
@@ -1819,7 +1821,6 @@ function showHomePage() {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 
 function openServicePage(id) {
   const target = $(id);
