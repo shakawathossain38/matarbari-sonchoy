@@ -1216,7 +1216,16 @@ header p{
 
 
 <section class="card" id="memberMenu">
-  <button type="button" class="service-menu-toggle" id="serviceMenuToggle" aria-expanded="false">☰ সেবা মেনু <span id="serviceMenuArrow">⌄</span></button>
+  <button
+  type="button"
+  class="service-menu-toggle"
+  id="serviceMenuToggle"
+  aria-expanded="false"
+  onclick="toggleServiceMenu()"
+>
+  ☰ সেবা মেনু
+  <span id="serviceMenuArrow">⌄</span>
+</button>
   <div class="menu-grid hidden" id="serviceMenuPanel">
     <div class="menu-item" data-target="accountCard">
       <i data-lucide="wallet" class="digital-icon"></i>
