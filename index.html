@@ -651,6 +651,59 @@ header p{
   }
 }
 
+/* Fix prayer time layout */
+#prayerTimes {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+#prayerTimes .prayer-time-row {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  padding: 12px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#prayerTimes .prayer-time-row strong,
+#prayerTimes .prayer-time-row span {
+  display: block;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+@media (max-width: 420px) {
+  #prayerTimes {
+    gap: 4px !important;
+  }
+
+  #prayerTimes .prayer-time-row {
+    font-size: 11px;
+    padding: 9px 2px;
+  }
+}
+/* Final prayer text alignment fix */
+#prayerTimes .prayer-time-row {
+  overflow: visible !important;
+  min-width: 0 !important;
+}
+
+#prayerTimes .prayer-time-row strong,
+#prayerTimes .prayer-time-row span {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  letter-spacing: normal !important;
+}
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
