@@ -986,6 +986,76 @@ header p{
   }
 }
 
+/* MSUA Dashboard Services */
+.msua-services-section {
+  margin-top: 22px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e1ebe4;
+  border-radius: 18px;
+}
+
+.msua-services-section h3 {
+  margin: 0 0 5px;
+  color: #145c42;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.msua-services-section > p {
+  margin: 0 0 16px;
+  color: #718879;
+  font-size: 12px;
+}
+
+.msua-services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.msua-services-grid .menu-item {
+  min-height: 105px;
+  padding: 15px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f0f7f2;
+  border: 1px solid #dcebe0;
+  border-radius: 15px;
+  color: #145c42;
+  cursor: pointer;
+  text-align: center;
+}
+
+.msua-services-grid .menu-item:hover {
+  background: #e3f1e7;
+  border-color: #145c42;
+}
+
+.msua-services-grid .digital-icon {
+  width: 27px;
+  height: 27px;
+  color: #16734f;
+}
+
+.msua-services-grid .menu-item span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 360px) {
+  .msua-services-grid {
+    gap: 8px;
+  }
+
+  .msua-services-grid .menu-item {
+    min-height: 95px;
+  }
+}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -1124,6 +1194,44 @@ header p{
   <div class="msua-dashboard-footer">
     <strong>MSUA</strong>
     <p>একসাথে এগিয়ে চলি, উন্নতির পথে</p>
+  </div>
+
+  <!-- MSUA Dashboard Services -->
+  <div class="msua-services-section">
+    <h3>সকল সেবা</h3>
+    <p>আপনার প্রয়োজনীয় সেবা নির্বাচন করুন</p>
+
+    <div class="msua-services-grid">
+      <div class="menu-item" data-target="accountCard">
+        <i data-lucide="wallet" class="digital-icon"></i>
+        <span>সঞ্চয়ের হিসাব</span>
+      </div>
+
+      <div class="menu-item" data-target="noticeCard">
+        <i data-lucide="bell" class="digital-icon"></i>
+        <span>নোটিশ</span>
+      </div>
+
+      <div class="menu-item" data-target="recordsCard">
+        <i data-lucide="book-open" class="digital-icon"></i>
+        <span>লেনদেন</span>
+      </div>
+
+      <div class="menu-item" data-target="balanceCard">
+        <i data-lucide="chart-no-axes-combined" class="digital-icon"></i>
+        <span>ব্যালেন্স চেক</span>
+      </div>
+
+      <div class="menu-item" data-target="helpCard">
+        <i data-lucide="headset" class="digital-icon"></i>
+        <span>যোগাযোগ</span>
+      </div>
+
+      <div class="menu-item" data-target="memberProfileArea">
+        <i data-lucide="user-round" class="digital-icon"></i>
+        <span>আমার প্রোফাইল</span>
+      </div>
+    </div>
   </div>
 
 </section>
