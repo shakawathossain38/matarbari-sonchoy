@@ -472,6 +472,185 @@ header p{
 .service-page-back{margin:0 0 14px!important;width:auto!important}
 @media(max-width:560px){#serviceMenuPanel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* MSUA Prayer, Clock and Calendar Design */
+
+.msua-time-card {
+  background: #fbf8e9;
+  padding: 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #145c42;
+}
+
+.msua-mosque-banner {
+  min-height: 175px;
+  border-radius: 15px;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0,0,0,.05),
+      rgba(0,0,0,.35)
+    ),
+    url("https://images.unsplash.com/photo-1564769625905-50e93615e769?w=1000")
+    center/cover no-repeat;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+
+.msua-banner-title {
+  background: rgba(20,92,66,.92);
+  color: white;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.msua-prayer-box {
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+  border: 1px solid #e6e1ce;
+}
+
+.msua-prayer-box h3 {
+  margin: 5px 0;
+  color: #145c42;
+}
+
+#prayerLocationStatus {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Prayer time items */
+#prayerTimes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#prayerTimes > * {
+  background: #f0f5ed;
+  border-radius: 10px;
+  padding: 10px 3px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.msua-next-prayer {
+  background: white;
+  border: 1px solid #e6e1ce;
+  border-radius: 14px;
+  padding: 16px 10px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.msua-next-prayer p {
+  margin: 4px;
+  color: #777;
+}
+
+.msua-next-prayer h3 {
+  color: #145c42;
+  margin: 6px;
+}
+
+#prayerCountdown {
+  font-size: 28px;
+  font-weight: bold;
+  color: #145c42;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.msua-sun-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.msua-sun-times > div {
+  background: #edf4ef;
+  border-radius: 30px;
+  padding: 10px;
+  text-align: center;
+}
+
+.msua-sun-times p {
+  margin: 3px;
+  font-size: 12px;
+}
+
+.msua-calendar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+  padding: 12px 4px;
+  border-top: 1px solid #e6e1ce;
+}
+
+.msua-calendar p {
+  font-size: 12px;
+  margin: 4px;
+}
+
+.msua-calendar strong {
+  font-size: 13px;
+}
+
+.msua-clock {
+  background: #fffdf2;
+  border: 1px solid #e6e1ce;
+  border-radius: 14px;
+  padding: 18px 12px;
+}
+
+#liveClock {
+  font-size: 30px;
+  font-weight: 800;
+  color: #145c42;
+  font-variant-numeric: tabular-nums;
+}
+
+.msua-clock p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.msua-clock small {
+  color: #777;
+}
+
+@media (max-width: 420px) {
+  #prayerTimes {
+    gap: 4px;
+  }
+
+  #prayerTimes > * {
+    font-size: 10px;
+    padding: 8px 2px;
+  }
+
+  #liveClock {
+    font-size: 26px;
+  }
+
+  #prayerCountdown {
+    font-size: 25px;
+  }
+}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -527,26 +706,20 @@ header p{
 </div>
 </section>
 
+
 <!-- Clock, Calendar and Prayer Times -->
-<section class="card" id="timeCalendarPrayerCard">
+<section class="card msua-time-card" id="timeCalendarPrayerCard">
 
-  <h3>🕒 সময় ও ক্যালেন্ডার</h3>
-
-  <div class="time-display">
-    <div id="liveClock">00:00:00</div>
-    <p>বাংলাদেশ সময়</p>
+  <!-- Mosque Banner -->
+  <div class="msua-mosque-banner">
+    <div class="msua-banner-title">
+      🕌 মাতারবাড়ী সঞ্চয় ও ঐক্য সংঘ
+    </div>
   </div>
 
-  <div class="calendar-display">
-    <p id="weekdayDate">আজকের দিন লোড হচ্ছে...</p>
-    <p id="englishDate">ইংরেজি তারিখ লোড হচ্ছে...</p>
-    <p id="banglaDate">বাংলা তারিখ লোড হচ্ছে...</p>
-    <p id="hijriDate">হিজরি তারিখ লোড হচ্ছে...</p>
-  </div>
-
-  <div class="prayer-section">
-    <h3>🕌 আজকের নামাজের সময়সূচী</h3>
-
+  <!-- Prayer Times -->
+  <div class="msua-prayer-box">
+    <h3>আজকের নামাজের সময়সূচী</h3>
     <p id="prayerLocationStatus">নির্বাচিত এলাকা: চট্টগ্রাম</p>
 
     <div id="prayerTimes">
@@ -554,7 +727,49 @@ header p{
     </div>
   </div>
 
+  <!-- Next Prayer -->
+  <div class="msua-next-prayer">
+    <p>◷ পরবর্তী ওয়াক্ত</p>
+    <h3 id="nextPrayerName">লোড হচ্ছে...</h3>
+    <p id="nextPrayerTime">--:--</p>
+    <div id="prayerCountdown">00:00:00</div>
+  </div>
+
+  <!-- Sunrise and Sunset -->
+  <div class="msua-sun-times">
+    <div>
+      <p>☀️ সূর্যোদয়</p>
+      <strong id="sunriseTime">--:--</strong>
+    </div>
+    <div>
+      <p>🌇 সূর্যাস্ত</p>
+      <strong id="sunsetTime">--:--</strong>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="msua-calendar">
+    <div>
+      <p>🕌 হিজরি তারিখ</p>
+      <strong id="hijriDate">লোড হচ্ছে...</strong>
+    </div>
+
+    <div>
+      <p>📅 বাংলা তারিখ</p>
+      <strong id="banglaDate">লোড হচ্ছে...</strong>
+    </div>
+  </div>
+
+  <!-- Digital Clock -->
+  <div class="msua-clock">
+    <div id="liveClock">00:00:00</div>
+    <p id="weekdayDate">আজকের দিন লোড হচ্ছে...</p>
+    <p id="englishDate">ইংরেজি তারিখ লোড হচ্ছে...</p>
+    <small>বাংলাদেশ সময়</small>
+  </div>
+
 </section>
+
   
 <section id="memberProfileArea" class="card">
 
@@ -2563,6 +2778,46 @@ const prayerCities = {
     lon: 90.4203
   }
 };
+  let prayerCountdownInterval = null;
+
+function startPrayerCountdown(prayerList, dateISO) {
+  if (prayerCountdownInterval) {
+    clearInterval(prayerCountdownInterval);
+  }
+
+  function updateCountdown() {
+    const now = Date.now();
+
+    let nextPrayer = prayerList.find(
+      prayer => prayer.timestamp > now
+    );
+
+    if (!nextPrayer) {
+      const fajr = prayerList[0];
+      nextPrayer = {
+        ...fajr,
+        timestamp: fajr.timestamp + 24 * 60 * 60 * 1000
+      };
+    }
+
+    const remaining = Math.max(
+      0,
+      Math.floor((nextPrayer.timestamp - now) / 1000)
+    );
+
+    const hours = String(Math.floor(remaining / 3600)).padStart(2, "0");
+    const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+    const seconds = String(remaining % 60).padStart(2, "0");
+
+    $("nextPrayerName").textContent = nextPrayer.name;
+    $("nextPrayerTime").textContent = nextPrayer.display;
+    $("prayerCountdown").textContent =
+      `${hours}:${minutes}:${seconds}`;
+  }
+
+  updateCountdown();
+  prayerCountdownInterval = setInterval(updateCountdown, 1000);
+}
 async function loadPrayerTimes(lat, lon, locationName) {
   const box = $("prayerTimes");
 
@@ -2597,35 +2852,52 @@ async function loadPrayerTimes(lat, lon, locationName) {
     $("prayerLocationStatus").textContent =
       "নির্বাচিত এলাকা: " + locationName;
 
-    const prayers = [
-      ["ফজর", times.Fajr],
-      ["সূর্যোদয়", times.Sunrise],
-      ["যোহর", times.Dhuhr],
-      ["আসর", times.Asr],
-      ["মাগরিব", times.Maghrib],
-      ["ইশা", times.Isha]
-    ];
+const dateISO = `${year}-${month}-${day}`;
 
-    box.innerHTML = prayers.map(([name, time]) => {
-      const cleanTime = time.split(" ")[0];
-      const [hour, minute] = cleanTime.split(":").map(Number);
-const date = new Date();
-      date.setHours(hour, minute, 0, 0);
+const prayerData = [
+  ["ফজর", times.Fajr],
+  ["যোহর", times.Dhuhr],
+  ["আসর", times.Asr],
+  ["মাগরিব", times.Maghrib],
+  ["ইশা", times.Isha]
+];
 
-      const formattedTime =
-        new Intl.DateTimeFormat("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true
-        }).format(date);
+const prayerList = prayerData.map(([name, time]) => {
+  const cleanTime = time.split(" ")[0];
 
-      return `
-        <div class="prayer-time-row">
-          <strong>${name}</strong>
-          <span>${formattedTime}</span>
-        </div>
-      `;
-    }).join("");
+  const timestamp = new Date(
+    `${dateISO}T${cleanTime}:00+06:00`
+  ).getTime();
+
+  const display = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Dhaka",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).format(new Date(timestamp));
+
+  return { name, timestamp, display };
+});
+
+box.innerHTML = prayerList.map(prayer => `
+  <div class="prayer-time-row">
+    <strong>${prayer.name}</strong>
+    <span>${prayer.display}</span>
+  </div>
+`).join("");
+
+$("sunriseTime").textContent = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Dhaka",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true
+}).format(new Date(
+  `${dateISO}T${times.Sunrise.split(" ")[0]}:00+06:00`
+));
+
+$("sunsetTime").textContent = prayerList[3].display;
+
+startPrayerCountdown(prayerList, dateISO);
 
   } catch (error) {
     console.error("Prayer time error:", error);
@@ -2796,6 +3068,54 @@ document.addEventListener("click", function(event) {
   event.stopPropagation();
   openServicePage(item.getAttribute("data-target"));
 }, true);
+
+function updateMSUAClock() {
+  const now = new Date();
+
+  $("liveClock").textContent =
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    }).format(now);
+
+  $("weekdayDate").textContent =
+    new Intl.DateTimeFormat("bn-BD", {
+      timeZone: "Asia/Dhaka",
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    }).format(now);
+
+  $("englishDate").textContent =
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(now);
+
+  $("banglaDate").textContent =
+    new Intl.DateTimeFormat("bn-BD-u-ca-beng", {
+      timeZone: "Asia/Dhaka",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(now);
+
+  $("hijriDate").textContent =
+    new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura", {
+      timeZone: "Asia/Dhaka",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(now);
+}
+
+updateMSUAClock();
+setInterval(updateMSUAClock, 1000);
 
 </script>
 </body>
