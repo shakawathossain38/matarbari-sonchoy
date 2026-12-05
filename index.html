@@ -1746,16 +1746,37 @@ function toggleAdminServiceMenu(forceOpen) {
   if ($("adminServiceArrow")) $("adminServiceArrow").textContent = shouldOpen ? "⌃" : "⌄";
 }
 let msuaPrayerLocation = null;
+
 function toggleServiceMenu(forceOpen) {
-  const panel = $("serviceMenuPanel");
-  const toggle = $("serviceMenuToggle");
-  if (!panel || !toggle) return;
-  const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("hidden");
-  panel.classList.toggle("hidden", !shouldOpen);
+  const panel = document.getElementById("serviceMenuPanel");
+  const toggle = document.getElementById("serviceMenuToggle");
+
+  if (!panel || !toggle) {
+    console.error("Service menu element not found");
+    return;
+  }
+
+  const shouldOpen =
+    typeof forceOpen === "boolean"
+      ? forceOpen
+      : panel.classList.contains("hidden");
+
+  if (shouldOpen) {
+    panel.classList.remove("hidden");
+    panel.style.display = "grid";
+  } else {
+    panel.classList.add("hidden");
+    panel.style.display = "";
+  }
+
   toggle.setAttribute("aria-expanded", String(shouldOpen));
-  if ($("serviceMenuArrow")) $("serviceMenuArrow").textContent = shouldOpen ? "⌃" : "⌄";
-console.log("Menu clicked:", shouldOpen, panel.className);
+
+  const arrow = document.getElementById("serviceMenuArrow");
+  if (arrow) {
+    arrow.textContent = shouldOpen ? "⌃" : "⌄";
+  }
 }
+
 function showHomePage() {
   const dashboard = $("dashboard");
   if (!dashboard) return;
