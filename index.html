@@ -1927,9 +1927,8 @@ if ($("serviceMenuPanel")) {
   }
 
   // পুরোনো মেনু বন্ধ
-  $("memberMenu")?.classList.add("hidden");
-  $("serviceMenuToggle")?.classList.add("hidden");
-
+$("memberMenu")?.classList.remove("hidden");
+$("serviceMenuToggle")?.classList.add("hidden");
   // অ্যাডমিনের আলাদা পেজ বন্ধ
   document.querySelectorAll(".admin-service-page").forEach(page => {
     page.classList.add("hidden");
