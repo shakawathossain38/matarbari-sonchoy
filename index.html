@@ -3692,17 +3692,6 @@ function updateMSUADates() {
       }).format(now);
   }
 }
-const serviceButton = document.getElementById("serviceMenuToggle");
-
-if (serviceButton) {
-  serviceButton.addEventListener("click", function () {
-    toggleServiceMenu();
-    console.log(
-      "MSUA Service Menu:",
-      document.getElementById("serviceMenuPanel").className
-    );
-  });
-}
 // Start Clock and Calendar
 updateMSUAClock();
 updateMSUADates();
