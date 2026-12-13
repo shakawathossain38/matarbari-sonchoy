@@ -1056,6 +1056,29 @@ header p{
   }
 }
 
+
+/* MSUA notice board */
+.notice-subtitle{font-size:11px;color:#718078}
+.notice-admin-form{background:#f5faf6;border:1px solid #dcebe2;border-radius:14px;padding:14px;margin:14px 0}
+.notice-admin-form h4{color:#145c42;margin:0 0 8px}
+.notice-check{display:flex;align-items:center;gap:9px;font-size:13px}
+.notice-check input{width:18px;height:18px}
+.notice-filters{margin:16px 0 10px}
+.notice-month-heading{margin:20px 0 9px;padding:8px 11px;background:#eaf4ed;border-left:4px solid #16734f;border-radius:8px;color:#145c42;font-weight:800}
+.notice-card{background:#fff;border:1px solid #e1ebe4;border-radius:15px;padding:14px;margin:10px 0;box-shadow:0 4px 14px #173d2b08}
+.notice-card.pinned{border:1px solid #d6b65b;background:#fffdf5}
+.notice-card h4{font-size:16px;line-height:1.5;margin:8px 0;color:#18372c}
+.notice-meta{display:flex;flex-wrap:wrap;gap:6px 12px;color:#718078;font-size:11px;margin:7px 0}
+.notice-tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#edf5ef;color:#145c42;font-size:11px;font-weight:700}
+.notice-tag.urgent{background:#fff0ed;color:#a83232}
+.notice-tag.old{background:#edf0ee;color:#64736a}
+.notice-body{white-space:pre-wrap;line-height:1.75;font-size:14px;color:#42574b;margin:10px 0}
+.notice-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.notice-actions button{width:auto;margin:0;padding:8px 11px;font-size:12px}
+.notice-readmore{background:#eaf4ed;color:#145c42}
+.notice-card details summary{color:#16734f;font-size:13px;font-weight:700;cursor:pointer}
+@media(max-width:560px){.notice-card{padding:12px}.notice-card h4{font-size:15px}}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -1450,24 +1473,49 @@ header p{
 
 
 <section class="card" id="noticeCard">
-  <h3>সংগঠনের নোটিশ</h3>
-<button class="secondary" onclick="showHomePage()">
-  ← হোমে ফিরুন
-</button>
-  <div id="adminNoticeForm" class="hidden">
+  <div class="section-title">
+    <h3>📢 সংগঠনের নোটিশ</h3>
+    <span class="notice-subtitle">মাস ও বছর অনুযায়ী সাজানো</span>
+  </div>
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+
+  <div id="adminNoticeForm" class="hidden notice-admin-form">
+    <h4 id="noticeFormHeading">নতুন নোটিশ প্রকাশ</h4>
     <label>নোটিশের শিরোনাম</label>
-    <input id="noticeTitle" type="text" placeholder="নোটিশের শিরোনাম লিখুন">
-
-    <label>নোটিশের বিবরণ</label>
-    <textarea id="noticeContent" rows="4" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
-
-    <button onclick="addNotice()">নোটিশ প্রকাশ করুন</button>
-    <p id="noticeMsg" class="small"></p>
+    <input id="noticeTitle" type="text" maxlength="180" placeholder="নোটিশের শিরোনাম লিখুন">
+    <label>নোটিশের বিস্তারিত</label>
+    <textarea id="noticeContent" rows="5" placeholder="নোটিশের বিস্তারিত লিখুন"></textarea>
+    <div class="form-grid">
+      <div><label>নোটিশের ধরন</label>
+        <select id="noticeCategory">
+          <option value="সাধারণ ঘোষণা">সাধারণ ঘোষণা</option>
+          <option value="ফি সংক্রান্ত">ফি সংক্রান্ত</option>
+          <option value="জরুরি নোটিশ">জরুরি নোটিশ</option>
+          <option value="সভা">সভা</option>
+          <option value="অন্যান্য">অন্যান্য</option>
+        </select>
+      </div>
+      <div><label>প্রযোজ্য মাস</label><input id="noticePeriod" type="month"></div>
+      <div><label>কার্যকর হওয়ার তারিখ</label><input id="noticeStartDate" type="date"></div>
+      <div><label>শেষ তারিখ (ঐচ্ছিক)</label><input id="noticeEndDate" type="date"></div>
+    </div>
+    <label class="notice-check"><input id="noticePinned" type="checkbox"> গুরুত্বপূর্ণ নোটিশ হিসেবে উপরে পিন করুন</label>
+    <div class="form-grid">
+      <button id="noticeSubmitBtn" onclick="saveNotice()">নোটিশ প্রকাশ করুন</button>
+      <button id="noticeCancelBtn" class="secondary hidden" onclick="cancelNoticeEdit()">সম্পাদনা বাতিল</button>
+    </div>
+    <p id="noticeMsg" class="message"></p>
   </div>
 
-  <div id="noticeList">
-    <p class="small">নোটিশ লোড হচ্ছে...</p>
+  <div id="noticeFilters" class="notice-filters">
+    <label>নোটিশ দেখুন</label>
+    <select id="noticeFilter" onchange="loadNotices()">
+      <option value="active">চলমান ও প্রকাশিত নোটিশ</option>
+      <option value="all">সব নোটিশ</option>
+      <option value="archived">আর্কাইভ করা নোটিশ</option>
+    </select>
   </div>
+  <div id="noticeList"><p class="small">নোটিশ লোড হচ্ছে...</p></div>
 </section>
 
 
@@ -2308,142 +2356,160 @@ async function saveMemberProfile() {
 }
 
 // ------------------------------
-// নোটিশ
+// নোটিশ বোর্ড: প্রকাশ, সম্পাদনা, আর্কাইভ ও মুছে ফেলা
 // ------------------------------
+let editingNoticeId = null;
 
+function noticeMonthLabel(value) {
+  if (!value) return "তারিখ/মাস নির্ধারিত নয়";
+  const parts = String(value).slice(0, 7).split("-");
+  const names = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  return names[Number(parts[1]) - 1] + " " + parts[0];
+}
+function noticeDateLabel(value) {
+  if (!value) return "উল্লেখ নেই";
+  const d = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat("bn-BD", {day:"numeric",month:"long",year:"numeric"}).format(d);
+}
+function showNoticeForm() {
+  const form = $("adminNoticeForm");
+  if (form) form.classList.toggle("hidden", currentRole !== "admin");
+}
 async function loadNoticeTicker() {
   const ticker = $("tickerText");
   if (!ticker) return;
-
-  const { data, error } = await supabaseClient
-    .from("notices")
-    .select("title")
-    .order("created_at", {
-      ascending: false
-    });
-
-  if (error) {
-    ticker.textContent = "নোটিশ লোড করা যায়নি";
-    return;
-  }
-
-  if (!data?.length) {
-    ticker.textContent = "বর্তমানে কোনো নোটিশ নেই";
-    return;
-  }
-
-  ticker.textContent = data
-    .map(item => item.title)
-    .join("  ✦  ");
+  const {data,error} = await supabaseClient.from("notices")
+    .select("title").eq("is_archived", false)
+    .order("is_pinned",{ascending:false}).order("created_at",{ascending:false});
+  if (error) { ticker.textContent = "নোটিশ লোড করা যায়নি"; return; }
+  ticker.textContent = data?.length ? data.map(x=>x.title).join("  ✦  ") : "বর্তমানে কোনো নোটিশ নেই";
 }
-
 async function loadNotices() {
   const area = $("noticeList");
+  if (!area) return;
   area.textContent = "নোটিশ লোড হচ্ছে...";
-
-  const { data, error } = await supabaseClient
-    .from("notices")
-    .select("*")
-    .order("created_at", {
-      ascending: false
-    });
-
-  if (error) {
-    area.textContent =
-      "নোটিশ লোড করা যায়নি: " + error.message;
-    return;
-  }
-
-  if (!data?.length) {
-    area.textContent = "বর্তমানে কোনো নোটিশ নেই";
-    return;
-  }
-
+  const filter = $("noticeFilter")?.value || "active";
+  let query = supabaseClient.from("notices").select("*")
+    .order("is_pinned",{ascending:false}).order("created_at",{ascending:false});
+  if (filter === "active") query = query.eq("is_archived", false);
+  if (filter === "archived") query = query.eq("is_archived", true);
+  const {data,error} = await query;
+  if (error) { area.textContent = "নোটিশ লোড করা যায়নি: " + error.message; return; }
+  if (!data?.length) { area.textContent = "এই বিভাগে কোনো নোটিশ নেই"; return; }
   area.innerHTML = "";
-
-  data.forEach(notice => {
-    const item = document.createElement("div");
-    item.className = "notice-item";
-
-    const title = document.createElement("h4");
-    title.textContent = notice.title || "";
-
-    const content = document.createElement("p");
-    content.textContent = notice.content || "";
-
-    item.append(title, content);
-    area.appendChild(item);
+  const groups = new Map();
+  data.forEach(n => {
+    const key = n.applicable_month ? String(n.applicable_month).slice(0,7) : (n.created_at || "").slice(0,7) || "অন্যান্য";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(n);
   });
-}
-
-function showNoticeForm() {
-  const form = $("adminNoticeForm");
-
-  if (form) {
-    form.classList.toggle(
-      "hidden",
-      currentRole !== "admin"
-    );
+  for (const [month, notices] of groups) {
+    const heading = document.createElement("div");
+    heading.className = "notice-month-heading";
+    heading.textContent = noticeMonthLabel(month + (month.length === 7 ? "-01" : ""));
+    area.appendChild(heading);
+    notices.forEach(notice => {
+      const card = document.createElement("article");
+      card.className = "notice-card" + (notice.is_pinned ? " pinned" : "");
+      const tag = document.createElement("span");
+      tag.className = "notice-tag" + (notice.category === "জরুরি নোটিশ" ? " urgent" : "");
+      tag.textContent = notice.category || "সাধারণ ঘোষণা";
+      const title = document.createElement("h4"); title.textContent = notice.title || "শিরোনাম নেই";
+      const meta = document.createElement("div"); meta.className = "notice-meta";
+      const published = document.createElement("span");
+      published.textContent = "প্রকাশ: " + noticeDateLabel(notice.created_at ? notice.created_at.slice(0,10) : "");
+      const applicable = document.createElement("span");
+      applicable.textContent = "প্রযোজ্য: " + noticeMonthLabel(notice.applicable_month || "");
+      meta.append(published, applicable);
+      if (notice.start_date) { const x=document.createElement("span"); x.textContent="শুরু: "+noticeDateLabel(notice.start_date); meta.appendChild(x); }
+      if (notice.end_date) { const x=document.createElement("span"); x.textContent="শেষ: "+noticeDateLabel(notice.end_date); meta.appendChild(x); }
+      const body = document.createElement("p"); body.className="notice-body"; body.textContent=notice.content || "";
+      const state = document.createElement("span");
+      state.className = "notice-tag" + (notice.is_archived ? " old" : "");
+      state.textContent = notice.is_archived ? "আর্কাইভ" : (notice.is_pinned ? "📌 গুরুত্বপূর্ণ" : "প্রকাশিত");
+      card.append(tag,state,title,meta);
+      const details=document.createElement("details");
+      const summary=document.createElement("summary"); summary.textContent="বিস্তারিত পড়ুন";
+      details.append(summary,body); card.appendChild(details);
+      if (currentRole === "admin") {
+        const actions=document.createElement("div"); actions.className="notice-actions";
+        const edit=document.createElement("button"); edit.className="notice-readmore"; edit.textContent="✏️ সংশোধন";
+        edit.onclick=()=>editNotice(notice);
+        const archive=document.createElement("button"); archive.className="secondary"; archive.textContent=notice.is_archived?"আর্কাইভ থেকে ফেরত":"আর্কাইভ";
+        archive.onclick=()=>toggleNoticeArchive(notice.id,!notice.is_archived);
+        const del=document.createElement("button"); del.className="danger"; del.textContent="মুছে ফেলুন";
+        del.onclick=()=>deleteNotice(notice.id);
+        actions.append(edit,archive,del); card.appendChild(actions);
+      }
+      area.appendChild(card);
+    });
   }
 }
-
-async function addNotice() {
-  if (currentRole !== "admin") {
-    alert("শুধু অ্যাডমিন নোটিশ প্রকাশ করতে পারবেন");
-    return;
-  }
-
-  const title = $("noticeTitle").value.trim();
-  const content = $("noticeContent").value.trim();
-
-  if (!title || !content) {
-    showMessage(
-      "noticeMsg",
-      "শিরোনাম ও বিবরণ লিখুন",
-      "error"
-    );
-    return;
-  }
-
-  const btn = document.querySelector(
-    "#adminNoticeForm button"
-  );
-
-  btn.disabled = true;
-
+function editNotice(n) {
+  if (currentRole !== "admin") return alert("শুধু অ্যাডমিন নোটিশ সংশোধন করতে পারবেন");
+  editingNoticeId=n.id;
+  $("noticeTitle").value=n.title||"";
+  $("noticeContent").value=n.content||"";
+  $("noticeCategory").value=n.category||"সাধারণ ঘোষণা";
+  $("noticePeriod").value=n.applicable_month ? String(n.applicable_month).slice(0,7) : "";
+  $("noticeStartDate").value=n.start_date||"";
+  $("noticeEndDate").value=n.end_date||"";
+  $("noticePinned").checked=!!n.is_pinned;
+  $("noticeFormHeading").textContent="নোটিশ সংশোধন";
+  $("noticeSubmitBtn").textContent="সংশোধন সংরক্ষণ করুন";
+  $("noticeCancelBtn").classList.remove("hidden");
+  $("adminNoticeForm").classList.remove("hidden");
+  $("adminNoticeForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cancelNoticeEdit() {
+  editingNoticeId=null;
+  ["noticeTitle","noticeContent","noticePeriod","noticeStartDate","noticeEndDate"].forEach(id=>$(id).value="");
+  $("noticeCategory").value="সাধারণ ঘোষণা"; $("noticePinned").checked=false;
+  $("noticeFormHeading").textContent="নতুন নোটিশ প্রকাশ";
+  $("noticeSubmitBtn").textContent="নোটিশ প্রকাশ করুন";
+  $("noticeCancelBtn").classList.add("hidden");
+}
+async function saveNotice() {
+  if (currentRole !== "admin" || !currentUser) return alert("শুধু অ্যাডমিন নোটিশ প্রকাশ বা সংশোধন করতে পারবেন");
+  const title=$("noticeTitle").value.trim(), content=$("noticeContent").value.trim();
+  if (!title || !content) return showMessage("noticeMsg","শিরোনাম ও বিবরণ লিখুন","error");
+  const period=$("noticePeriod").value;
+  const payload={
+    title,content,category:$("noticeCategory").value,
+    applicable_month:period ? period+"-01" : null,
+    start_date:$("noticeStartDate").value||null,
+    end_date:$("noticeEndDate").value||null,
+    is_pinned:$("noticePinned").checked
+  };
+  if (payload.start_date && payload.end_date && payload.end_date < payload.start_date)
+    return showMessage("noticeMsg","শেষ তারিখ শুরুর তারিখের আগে হতে পারে না","error");
+  const btn=$("noticeSubmitBtn"); btn.disabled=true;
   try {
-    const { error } = await supabaseClient
-      .from("notices")
-      .insert({
-        title,
-        content,
-        created_by: currentUser.id
-      });
-
-    if (error) throw error;
-
-    $("noticeTitle").value = "";
-    $("noticeContent").value = "";
-
-    showMessage(
-      "noticeMsg",
-      "নোটিশ সফলভাবে প্রকাশ হয়েছে"
-    );
-
-    await loadNoticeTicker();
-    await loadNotices();
-
-  } catch (error) {
-    showMessage(
-      "noticeMsg",
-      "প্রকাশ ব্যর্থ: " + error.message,
-      "error"
-    );
-  } finally {
-    btn.disabled = false;
-  }
+    let result;
+    if (editingNoticeId) result=await supabaseClient.from("notices").update(payload).eq("id",editingNoticeId);
+    else result=await supabaseClient.from("notices").insert({...payload,created_by:currentUser.id});
+    if (result.error) throw result.error;
+    showMessage("noticeMsg",editingNoticeId?"নোটিশ সংশোধন সংরক্ষিত হয়েছে":"নোটিশ সফলভাবে প্রকাশ হয়েছে");
+    cancelNoticeEdit();
+    await loadNotices(); await loadNoticeTicker();
+  } catch(e) { showMessage("noticeMsg","সংরক্ষণ ব্যর্থ: "+e.message,"error"); }
+  finally { btn.disabled=false; }
 }
-
+async function toggleNoticeArchive(id, archived) {
+  if (currentRole!=="admin") return alert("শুধু অ্যাডমিন নোটিশ আর্কাইভ করতে পারবেন");
+  if (!confirm(archived?"নোটিশটি আর্কাইভ করবেন?":"নোটিশটি আবার প্রকাশিত তালিকায় আনবেন?")) return;
+  const {error}=await supabaseClient.from("notices").update({is_archived:archived}).eq("id",id);
+  if (error) return alert("পরিবর্তন করা যায়নি: "+error.message);
+  await loadNotices(); await loadNoticeTicker();
+}
+async function deleteNotice(id) {
+  if (currentRole!=="admin") return alert("শুধু অ্যাডমিন নোটিশ মুছতে পারবেন");
+  if (!confirm("নোটিশটি স্থায়ীভাবে মুছে ফেলতে চান? এই কাজ ফিরিয়ে আনা যাবে না।")) return;
+  const {error}=await supabaseClient.from("notices").delete().eq("id",id);
+  if (error) return alert("মুছে ফেলা যায়নি: "+error.message);
+  await loadNotices(); await loadNoticeTicker();
+}
 // ------------------------------
 // লেনদেন
 // ------------------------------
