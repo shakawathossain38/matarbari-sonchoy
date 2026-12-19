@@ -1570,7 +1570,7 @@ header p{
 <label>সদস্যের নাম</label><input id="newMemberName">
 <label>মোবাইল নম্বর</label><input id="newMemberPhone" type="tel">
 <label>ইমেইল ঠিকানা (ঐচ্ছিক)</label><input id="newMemberEmail" type="email">
-<label>সদস্য আইডি</label><input id="newMemberCode" placeholder="যেমন: MSH013">
+<label>সদস্য আইডি (স্বয়ংক্রিয়ভাবে তৈরি হবে)</label><input id="newMemberCode" placeholder="অ্যাকাউন্ট তৈরির পর সদস্য আইডি দেখানো হবে" readonly>
 <label>পাসওয়ার্ড</label><input id="newMemberPassword" type="password">
 <button id="createAccountBtn">অ্যাকাউন্ট তৈরি করুন</button><p id="createMsg" class="message"></p></div>
 
@@ -3563,11 +3563,101 @@ function detectPrayerLocation() {
   }
 
   
-// সদস্য অ্যাকাউন্ট তৈরি: MSUA-র নির্দিষ্ট Edge Function যাচাই না হওয়া পর্যন্ত
-// ভুল API-তে অনুরোধ পাঠানো হবে না। বাকি অ্যাপ স্বাভাবিকভাবে চলবে।
+// ------------------------------
+// অ্যাডমিন: নতুন সদস্য অ্যাকাউন্ট তৈরি
+// Supabase Edge Function: create-member-account
+// ------------------------------
 async function createMemberAccount() {
-  if (currentRole !== "admin") return;
-  showMessage("createMsg", "সদস্য অ্যাকাউন্ট তৈরির সার্ভার ফাংশন এখনো সংযুক্ত করা হয়নি।", "error");
+  if (currentRole !== "admin" || !currentUser) {
+    showMessage("createMsg", "শুধু লগইন করা অ্যাডমিন সদস্য অ্যাকাউন্ট তৈরি করতে পারবেন।", "error");
+    return;
+  }
+
+  const fullName = $("newMemberName")?.value.trim() || "";
+  const phone = $("newMemberPhone")?.value.trim() || "";
+  const email = $("newMemberEmail")?.value.trim().toLowerCase() || "";
+  const password = $("newMemberPassword")?.value || "";
+  const button = $("createAccountBtn");
+
+  if (!fullName || !phone || !password) {
+    showMessage("createMsg", "সদস্যের নাম, মোবাইল নম্বর ও পাসওয়ার্ড পূরণ করুন।", "error");
+    return;
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMessage("createMsg", "সঠিক ইমেইল ঠিকানা লিখুন, অথবা ঘরটি খালি রাখুন।", "error");
+    return;
+  }
+
+  if (password.length < 8) {
+    showMessage("createMsg", "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।", "error");
+    return;
+  }
+
+  if (!/^\+?[0-9]{10,15}$/.test(phone)) {
+    showMessage("createMsg", "সঠিক মোবাইল নম্বর লিখুন (১০–১৫টি সংখ্যা, প্রয়োজনে + চিহ্নসহ)।", "error");
+    return;
+  }
+
+  $("newMemberCode").value = "";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+  }
+  showMessage("createMsg", "সদস্য অ্যাকাউন্ট তৈরি করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...", "info");
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "create-member-account",
+      {
+        body: {
+          full_name: fullName,
+          phone,
+          email: email || null,
+          password
+        }
+      }
+    );
+
+    if (error) {
+      let detail = error.message || "Edge Function অনুরোধ ব্যর্থ হয়েছে।";
+      try {
+        const responseBody = error.context && typeof error.context.json === "function"
+          ? await error.context.json()
+          : null;
+        if (responseBody?.error) detail = responseBody.error;
+      } catch (_) {}
+      throw new Error(detail);
+    }
+
+    if (!data?.success || !data?.member_code) {
+      throw new Error(data?.error || "সার্ভার থেকে সদস্য আইডি পাওয়া যায়নি।");
+    }
+
+    $("newMemberCode").value = data.member_code;
+    $("newMemberName").value = "";
+    $("newMemberPhone").value = "";
+    $("newMemberEmail").value = "";
+    $("newMemberPassword").value = "";
+
+    showMessage(
+      "createMsg",
+      `সফল! ${data.full_name || fullName}-এর অ্যাকাউন্ট তৈরি হয়েছে। সদস্য আইডি: ${data.member_code}`,
+      "success"
+    );
+
+    // নতুন সদস্যকে অ্যাডমিনের সদস্য-নির্বাচন তালিকায়ও যুক্ত করা।
+    await loadAdminMembers();
+
+  } catch (error) {
+    console.error("Create Member Account Error:", error);
+    showMessage("createMsg", "অ্যাকাউন্ট তৈরি হয়নি: " + (error.message || "অজানা সমস্যা"), "error");
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "অ্যাকাউন্ট তৈরি করুন";
+    }
+  }
 }
 
 // ------------------------------
